@@ -311,7 +311,17 @@ function persist(){
   example=false;cache[day]=JSON.parse(JSON.stringify(D));saveLocal(day,D);
   clearTimeout(saveT);const k=day,snap=JSON.parse(JSON.stringify(D));
   saveT=setTimeout(()=>{const r=ref(k);if(r)r.set(snap).then(()=>sync(true)).catch(()=>sync(false))},500);
+  updPts();
 }
+/* pontos: 1 por tarefa concluída, só no próprio dia (não vale marcar dias passados ou futuros) */
+let PTS={v:1,days:{}},ptsOK=false,ptsT=null;
+function updPts(){if(day!==ymd(new Date()))return;const p=D.tasks.filter(t=>t.done).length,t=D.tasks.length;
+  const o=PTS.days[day];if(o&&o.p===p&&o.t===t)return;PTS.days[day]={p,t};try{localStorage.setItem("cjc-pts",JSON.stringify(PTS))}catch(e){}
+  clearTimeout(ptsT);ptsT=setTimeout(()=>{if(ptsOK&&db&&me)db.collection("data/users/"+me).doc("pts").set(PTS).catch(()=>{})},800)}
+async function loadPts(){try{const l=JSON.parse(localStorage.getItem("cjc-pts")||"null");if(l&&l.days)PTS=l}catch(e){}
+  if(!db||!me)return;try{const s=await db.collection("data/users/"+me).doc("pts").get();
+    if(s.exists){const R=s.data();const m={...((R&&R.days)||{})};for(const k in PTS.days){if(!m[k]||(k===ymd(new Date())))m[k]=PTS.days[k]}PTS={v:1,days:m}}
+    if(!s.metadata||!s.metadata.fromCache){ptsOK=true;updPts();db.collection("data/users/"+me).doc("pts").set(PTS).catch(()=>{})}}catch(e){}}
 function sync(ok){$("syncdot").className=ok?"":"off";$("synctx").textContent=ok?"Salvo na sua conta":"Salvo só neste computador"}
 
 async function loadDay(k){
@@ -481,7 +491,7 @@ show();loadDay(day);setMode(25);
     try{offer(await desk.install.state())}catch(e){}}
 })();
 (async()=>{
-  try{const [d,u]=await Promise.all([claude.use("db"),claude.use("user")]);if(d&&u){db=d;me=await u.id();sync(true);loadDay(day)}else sync(false)}catch(e){sync(false)}
+  try{const [d,u]=await Promise.all([claude.use("db"),claude.use("user")]);if(d&&u){db=d;me=await u.id();sync(true);loadDay(day);loadPts()}else sync(false)}catch(e){sync(false)}
 })();
 }
 </script>
@@ -542,6 +552,7 @@ show();loadDay(day);setMode(25);
 .hb-t.on .hb-a-bar{animation:hbBar 3s ease-in-out infinite}
 .hb-t.on .hb-a-road{animation:hbDash 1.2s linear infinite}
 .hb-t.on .hb-a-flag{animation:hbWave 1.4s ease-in-out infinite;transform-origin:82px 17px}
+.hb-t.on .hb-a-star{animation:hbRot 6s linear infinite;transform-origin:50px 37px}
 .hb-t.on .hb-a-bell{animation:hbRing 2s ease-in-out infinite;transform-origin:78px 66px}
 @keyframes hbRot{to{transform:rotate(360deg)}}
 @keyframes hbSweep{0%,100%{transform:rotate(0)}50%{transform:rotate(95deg)}}
@@ -607,9 +618,14 @@ const A=[
  {id:"quantica",e:"⚛️",nm:"Quântica do Zero",g:"Q",c:"#0f8a4b",k:"Estudo",d:"Trilha das aulas, progresso, anotações e o laboratório do qubit.",src:"apps/plataforma.html"},
  {id:"estudio",e:"🎬",nm:"Estúdio",g:"▶",c:"#d7191f",k:"Canal",d:"Roteiros em blocos, teleprompter em tela cheia, textos prontos para copiar e checklist.",src:"apps/estudio.html"},
  {id:"plano",e:"🗺️",nm:"A Jornada",g:"P",c:"#2b2b2b",k:"Visão geral",d:"Aprender em público, gerar valor e credibilidade todo dia. O curso só vem no final, para quem acompanhou.",src:"apps/plano.html"},
+ {id:"pontos",e:"🏆",nm:"Conquistas",g:"★",c:"#b8860b",k:"Pontos e ranking",d:"1 ponto por tarefa concluída no próprio dia. Níveis, sequência e ranking dos seus melhores dias e semanas.",src:"apps/pontos.html"},
  {id:"doc",e:"📄",nm:"Documento",g:"≡",c:"#555",k:"Consulta",d:"A versão completa por escrito do curso. Abre em outra janela.",url:"https://claude.ai/artifact/FpvcZCs2WPTGC7dAyPveG5"},
  {id:"agenda",e:"📅",nm:"Google Agenda",g:"31",c:"#3d3d3d",k:"Avisos",d:"Todos os blocos de quarta a sexta com aviso no celular. Abre em outra janela.",url:"https://calendar.google.com"}];
 const $=id=>document.getElementById(id);
+let HP=null;const hubPts=()=>{if(HP)return HP;try{const l=JSON.parse(localStorage.getItem("cjc-pts")||"null");if(l&&l.days)return l}catch(e){}return{days:{}}};
+const LV=[[0,"Iniciante"],[30,"Bronze"],[100,"Prata"],[250,"Ouro"],[500,"Diamante"],[1000,"Mestre"],[2000,"Quântico"]];
+const lvl=t=>{let i=0;LV.forEach((l,j)=>{if(t>=l[0])i=j});return{nm:LV[i][1],i,next:LV[i+1]}};
+const streak=P=>{let n=0;const d=new Date();for(;;){const k=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");const x=P.days[k];if(x&&x.t&&x.p/x.t>=.7)n++;else if(n||k!==Object.keys(P.days).sort().pop())break;d.setDate(d.getDate()-1);if(n>3650)break}return n};
 const ART=(id,p)=>{const g=(a,b,n="g")=>'<defs><linearGradient id="'+p+n+'" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="'+a+'"/><stop offset="1" stop-color="'+b+'"/></linearGradient><radialGradient id="'+p+'sh" cx=".3" cy=".2" r=".9"><stop offset="0" stop-color="#fff" stop-opacity=".28"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/></radialGradient></defs>';
  const bg=(a,b)=>g(a,b)+'<rect width="100" height="100" rx="22" fill="url(#'+p+'g)"/><rect width="100" height="100" rx="22" fill="url(#'+p+'sh)"/>';
  const S={
@@ -617,10 +633,11 @@ const ART=(id,p)=>{const g=(a,b,n="g")=>'<defs><linearGradient id="'+p+n+'" x1="
  quantica:bg("#22c27a","#064d2b")+'<circle cx="50" cy="50" r="30" fill="#fff" fill-opacity=".12" stroke="#fff" stroke-width="2.5"/><ellipse cx="50" cy="50" rx="30" ry="9" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="2" stroke-dasharray="3 4"/><line x1="50" y1="18" x2="50" y2="82" stroke="#fff" stroke-opacity=".35" stroke-width="1.5"/><text x="50" y="15" text-anchor="middle" font-family="ui-monospace,monospace" font-size="9" font-weight="800" fill="#fff">|0⟩</text><text x="50" y="94" text-anchor="middle" font-family="ui-monospace,monospace" font-size="9" font-weight="800" fill="#fff">|1⟩</text><g class="hb-a-q"><line x1="50" y1="50" x2="70" y2="31" stroke="#fff" stroke-width="4" stroke-linecap="round"/><circle cx="71" cy="30" r="6" fill="#d7191f" stroke="#fff" stroke-width="2"/></g><circle cx="50" cy="50" r="3.5" fill="#fff"/>',
  estudio:bg("#ff3b41","#7a070b")+'<rect x="16" y="34" width="52" height="38" rx="8" fill="#fff"/><path d="M68 46l18-10v34l-18-10z" fill="#fff"/><circle cx="34" cy="53" r="9" fill="#7a070b"/><circle cx="34" cy="53" r="4" fill="#ff3b41"/><circle cx="56" cy="44" r="3" fill="#d7d7d7"/><g class="hb-a-rec"><circle cx="24" cy="23" r="5" fill="#fff"/></g><text x="33" y="27" font-family="ui-monospace,monospace" font-size="10" font-weight="800" fill="#fff">REC</text><path d="M24 80h50" stroke="#fff" stroke-opacity=".45" stroke-width="3" stroke-linecap="round"/><path d="M24 80h22" stroke="#fff" stroke-width="3" stroke-linecap="round" class="hb-a-bar"/>',
  plano:bg("#3a3a3a","#050505")+'<path class="hb-a-road" d="M18 80 C36 80 30 56 50 56 S64 30 82 30" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-dasharray="6 6"/>'+[[18,80],[50,56]].map(c=>'<circle cx="'+c[0]+'" cy="'+c[1]+'" r="6" fill="#fff"/>').join("")+'<circle cx="50" cy="56" r="2.5" fill="#050505"/><line x1="82" y1="30" x2="82" y2="12" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path class="hb-a-flag" d="M82 12h16l-5 5 5 5H82z" fill="#d7191f"/><circle cx="82" cy="30" r="6" fill="#d7191f" stroke="#fff" stroke-width="2.5"/><text x="18" y="24" font-family="ui-monospace,monospace" font-size="13" font-weight="900" fill="#fff">16</text><text x="18" y="34" font-family="ui-monospace,monospace" font-size="7" font-weight="700" fill="#fff" fill-opacity=".6">SEMANAS</text>',
+ pontos:bg("#ffd34d","#a66a00")+'<path d="M32 22h36v14a18 18 0 0 1-36 0z" fill="#fff"/><path d="M32 26H22a10 10 0 0 0 12 14M68 26h10a10 10 0 0 1-12 14" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/><rect x="46" y="54" width="8" height="12" fill="#fff"/><rect x="34" y="66" width="32" height="9" rx="3" fill="#fff"/><g class="hb-a-star"><path d="M50 27l3.2 6.6 7.3 1-5.3 5.1 1.3 7.2L50 43.5l-6.5 3.4 1.3-7.2-5.3-5.1 7.3-1z" fill="#d7191f"/></g><text x="50" y="88" text-anchor="middle" font-family="ui-monospace,monospace" font-size="9" font-weight="900" fill="#fff">+1</text>',
  doc:bg("#8a8a8a","#2e2e2e")+'<rect x="30" y="16" width="44" height="58" rx="6" fill="#fff" fill-opacity=".35" transform="rotate(8 52 45)"/><rect x="24" y="20" width="46" height="62" rx="6" fill="#fff"/><path d="M58 20h12v12z" fill="#d9d9d9"/><rect x="32" y="32" width="22" height="5" rx="2.5" fill="#d7191f"/>'+[44,52,60,68].map((y,i)=>'<rect x="32" y="'+y+'" width="'+[30,26,30,18][i]+'" height="3.5" rx="1.75" fill="#2e2e2e" fill-opacity=".55"/>').join(""),
  agenda:bg("#4a4a4a","#111")+'<rect x="18" y="22" width="64" height="60" rx="10" fill="#fff"/><path d="M18 32a10 10 0 0 1 10-10h44a10 10 0 0 1 10 10v8H18z" fill="#d7191f"/><rect x="32" y="15" width="5" height="14" rx="2.5" fill="#fff"/><rect x="63" y="15" width="5" height="14" rx="2.5" fill="#fff"/><text x="50" y="72" text-anchor="middle" font-family="system-ui,sans-serif" font-size="27" font-weight="900" fill="#111">'+new Date().getDate()+'</text>'};
  return '<svg viewBox="0 0 100 100" width="100%" height="100%" aria-hidden="true">'+S[id]+'</svg>'};
-const EMO={"Agora": "🟢", "Depois": "⏭️", "Quântica hoje": "⚛️", "Curto": "⚡", "Médio": "🧠", "Semana": "📆", "Gravar hoje": "🎥", "Teleprompter": "📜", "Publicar": "🚀", "Fase": "🏁", "Foco": "🎯", "Curso": "💰", "Formato": "📝", "Uso": "🔎", "Agenda": "🔔", "Domingo": "🗓️", "Hoje": "☀️", "Próximo": "⏭️"};
+const EMO={"Agora": "🟢", "Depois": "⏭️", "Quântica hoje": "⚛️", "Curto": "⚡", "Médio": "🧠", "Semana": "📆", "Gravar hoje": "🎥", "Teleprompter": "📜", "Publicar": "🚀", "Total": "⭐", "Sequência": "🔥", "Fase": "🏁", "Foco": "🎯", "Curso": "💰", "Formato": "📝", "Uso": "🔎", "Agenda": "🔔", "Domingo": "🗓️", "Hoje": "☀️", "Próximo": "⏭️"};
 const ext=u=>{const l=document.createElement("a");l.href=u;l.target="_blank";l.rel="noopener";document.body.appendChild(l);l.click();l.remove()};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const R={3:[["05:50","Acordar"],["06:40","Academia + cardio"],["09:00","Escritório"],["11:50","Quântica relâmpago"],["12:00","Almoço"],["13:00","Lastro"],["14:30","Preparar mousses"],["15:30","Vender mousse"],["18:15","Comprar ingredientes"],["19:00","Jantar em família"],["19:45","Namorada"],["20:45","Estudo quântico"],["21:45","Gravar o canal"],["22:15","Revisar o dia"],["22:45","Dormir"]],
@@ -635,6 +652,8 @@ function cards(a){const nn=nowNext();
  if(a.id==="quantica")return[["Curto","11:50","10 min · flashcards + 1 conceito"],["Médio","20:45","60 min · aula + anotações"],["Semana",week()+" de 16","da trilha"]];
  if(a.id==="estudio")return[["Gravar hoje",{3:"Vídeo do dia 1 + vídeo 0",4:"Vídeo do dia 2 + Short 1",5:"Vídeo do dia 3"}[new Date().getDay()]||"Editar e publicar",""],["Teleprompter","Tela cheia","setas ou toque"],["Publicar","Textos prontos","copiar e colar"]];
  if(a.id==="plano")return[["Fase","1 · Aprender em público","semana "+week()+" de 16"],["Foco","Constância e valor","1 vídeo por dia"],["Curso","Só no final","montagem + pitch"]];
+ if(a.id==="pontos"){const P=hubPts(),td=new Date();const k=td.getFullYear()+"-"+String(td.getMonth()+1).padStart(2,"0")+"-"+String(td.getDate()).padStart(2,"0");const h=P.days[k];const tot=Object.values(P.days).reduce((x,d)=>x+(d.p||0),0);
+  return[["Total",tot+" pts",lvl(tot).nm],["Hoje",(h?h.p:0)+" de "+(h?h.t:"—"),"tarefas concluídas"],["Sequência",streak(P)+" dias","dias com 70%+"]]}
  if(a.id==="doc")return[["Formato","Texto completo",""],["Uso","Consulta",""]];
  return[["Agenda","Qua a sex","aviso na hora de cada bloco"],["Domingo","20:30","planejar a semana"]]}
 let sel=0;try{sel=+sessionStorage.getItem("hb-sel")||0}catch(e){}
@@ -692,6 +711,7 @@ function note(){const n=new Date(),w=n.getDay(),h=n.getHours()+n.getMinutes()/60
 note();setInterval(note,60000);
 /* ponte de conta para os sistemas abertos dentro do app (salvam na sua conta) */
 const acct=(async()=>{try{const[d,u]=await Promise.all([claude.use("db"),claude.use("user")]);return d&&u?{d,id:await u.id()}:null}catch(e){return null}})();
+(async()=>{const h=await acct;if(!h)return;try{const s=await h.d.doc("data/users/"+h.id+"/pts").get();if(s.exists){HP=JSON.parse(JSON.stringify(s.data()));if(A[sel].id==="pontos")pick(sel)}}catch(e){}})();
 addEventListener("message",async e=>{const m=e.data;if(!m||!m.hub)return;const src=Object.values(frames).find(f=>f.contentWindow===e.source);if(!src)return;
  const reply=o=>e.source.postMessage(Object.assign({hubR:1,id:m.id},o),"*");const h=await acct;
  if(m.op==="ok")return reply({v:!!h});if(!h)return reply({err:"sem conta"});
