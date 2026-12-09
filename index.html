@@ -7,15 +7,15 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Órbita">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
-<link rel="icon" type="image/png" href="icons/icon-192.png">
-<script src="config.js?v=3"></script>
+<script src="config.js?v=5"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4/dist/umd/supabase.min.js"></script>
-<script src="lib/sync.js?v=3"></script>
+<script src="lib/sync.js?v=5"></script>
 <script>if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))</script>
 
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Órbita</title>
+<link rel="icon" type="image/png" href="icons/favicon-64.png">
 <meta name="claude:search" content="Painel pessoal Órbita: tela inicial animada com o bloco atual da rotina, anel de progresso, pontos e atalhos para rotina cronometrada, estudo, estúdio de conteúdo com teleprompter, conquistas e jornada. Mobile primeiro, com dock de polegar e vidro fosco.">
 <meta name="claude:search" content="App de planejamento diário para instalar no computador: linha do tempo das tarefas do dia, anel de progresso animado, cronômetro de foco estilo pomodoro, hábitos com sequência de dias, notas rápidas e visão da semana. Visual em azuis e branco com números pretos grandes. Parecido com um planner digital, agenda diária ou to-do list com timer.">
 <script type="application/json" id="claude-artifacts-manifest">{"permissions":["notifications","menu-bar","shortcuts"]}</script>
@@ -579,7 +579,7 @@ show();loadDay(day);setMode(25);
 .o-dock button svg{width:40px;height:40px;border-radius:12px}
 .o-boot{position:fixed;inset:0;background:#05060a;display:grid;place-items:center;z-index:10;animation:oBoot .6s 1.5s forwards}
 .o-boot div{display:flex;flex-direction:column;align-items:center;gap:14px;font-weight:900;font-size:28px;letter-spacing:-.03em}
-.o-boot svg{width:84px;height:84px}.o-boot .dot{transform-origin:42px 42px;animation:oSpin 1.2s cubic-bezier(.6,0,.4,1) infinite}
+.o-bimg{border-radius:26px;box-shadow:0 20px 60px rgba(255,45,58,.45);animation:oLogo 1.4s cubic-bezier(.2,.8,.2,1) both}@keyframes oLogo{0%{transform:scale(.6) rotate(-20deg);opacity:0}60%{transform:scale(1.06) rotate(4deg);opacity:1}100%{transform:none}}
 .o-boot span{animation:oIn .6s .3s both}
 @keyframes oBoot{to{opacity:0;visibility:hidden}}
 .o-sheet{position:fixed;inset:0;z-index:12;background:rgba(0,0,0,.55);display:none;align-items:flex-end;justify-content:center;padding:16px}
@@ -590,6 +590,16 @@ show();loadDay(day);setMode(25);
 .o-sheet input{width:100%;padding:15px;border-radius:14px;border:1px solid var(--gb);background:rgba(255,255,255,.06);color:#fff;font-size:17px;outline:none}
 .o-sheet input:focus{border-color:var(--a)}
 .o-sheet .o-go{width:100%;justify-content:center;margin-top:14px}
+.o-pf{display:flex;gap:14px;align-items:flex-end;margin-bottom:6px}
+.o-ph{width:78px;height:78px;border-radius:50%;flex:none;background:linear-gradient(135deg,var(--a),#ff8a3d) center/cover;display:grid;place-items:center;font:900 28px system-ui;cursor:pointer;position:relative;box-shadow:0 10px 30px rgba(0,0,0,.4)}
+.o-ph em{position:absolute;right:-2px;bottom:-2px;width:28px;height:28px;border-radius:50%;background:#fff;display:grid;place-items:center;font-style:normal;font-size:14px}
+.o-lb{display:block;font:600 11px ui-monospace,monospace;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.55);margin:14px 0 6px}
+.o-cols{display:flex;gap:10px;flex-wrap:wrap}
+.o-cols button{width:38px;height:38px;border-radius:50%;border:3px solid transparent;cursor:pointer;transition:transform .2s}
+.o-cols button.on{border-color:#fff;transform:scale(1.12)}
+.o-pa{margin-top:12px}.o-sm{background:none;border:1px solid rgba(255,255,255,.2);color:#fff;border-radius:999px;padding:8px 14px;font-size:13px;cursor:pointer}
+.o-sheet form{max-height:calc(100vh - 32px);overflow-y:auto}
+.o-av{background-size:cover!important;background-position:center!important}
 #hbBar{position:fixed;top:0;left:0;right:0;height:calc(52px + env(safe-area-inset-top));padding-top:env(safe-area-inset-top);z-index:900;background:rgba(8,8,12,.92);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);color:#fff;display:none;align-items:center;gap:6px;padding-left:10px;padding-right:12px;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;border-bottom:1px solid rgba(255,255,255,.08)}
 body.hb-in #hbBar{display:flex}
 #hbBar button{border:0;background:none;color:#fff;cursor:pointer;display:flex;align-items:center;gap:8px;padding:6px 10px;border-radius:12px;font:600 13px system-ui;white-space:nowrap;opacity:.6;transition:.15s;position:relative;flex:none}
@@ -622,7 +632,7 @@ body.hb-in .side{top:calc(52px + env(safe-area-inset-top));height:calc(100vh - 5
   <svg class="o-rings" viewBox="0 0 200 200" aria-hidden="true"><g fill="none" stroke="rgba(255,255,255,.08)"><circle cx="100" cy="100" r="96"/><circle cx="100" cy="100" r="74" stroke-dasharray="2 6"/><circle cx="100" cy="100" r="52"/><ellipse cx="100" cy="100" rx="96" ry="30" transform="rotate(-24 100 100)"/></g><circle cx="196" cy="100" r="2.5" fill="#ff2d3a"/><circle cx="100" cy="26" r="1.8" fill="#fff"/></svg>
   <div class="o-grain"></div></div>
  <div class="o-wrap">
-  <header class="o-top o-in"><div class="o-logo"><svg viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="12" fill="none" stroke="#fff" stroke-width="2.4"/><circle cx="15" cy="15" r="4.5" fill="#fff"/><g class="dot"><circle cx="15" cy="3" r="3" fill="#ff2d3a"/></g></svg>Órbita</div>
+  <header class="o-top o-in"><div class="o-logo"><img src="icons/logo-128.png" alt="" width="32" height="32" style="border-radius:9px;box-shadow:0 6px 18px rgba(255,45,58,.35)">Órbita</div>
    <div class="o-right"><span class="o-clk" id="oClk">--:--</span><button class="o-av" id="oAv" title="Seu nome">·</button></div></header>
   <section class="o-hi o-in" style="animation-delay:.08s"><small id="oDate"></small><h1 id="oHello">Olá</h1><div class="o-note" id="hbNote"></div></section>
   <section class="o-grid">
@@ -635,10 +645,15 @@ body.hb-in .side{top:calc(52px + env(safe-area-inset-top));height:calc(100vh - 5
   <div class="o-glass o-sel o-in" id="hbHero" style="animation-delay:.4s"></div>
  </div>
  <nav class="o-dock" id="oDock" aria-label="Atalhos"></nav>
- <div class="o-sheet" id="oSheet"><form class="o-glass"><h4>Como quer ser chamado?</h4><p>Aparece na saudação e no seu painel. Dá para mudar depois tocando no círculo do canto.</p><input id="oName" maxlength="24" autocomplete="given-name" placeholder="Seu nome"><button class="o-go" type="submit">Salvar</button></form></div>
- <div class="o-boot"><div><svg viewBox="0 0 84 84"><circle cx="42" cy="42" r="32" fill="none" stroke="#fff" stroke-width="5"/><circle cx="42" cy="42" r="11" fill="#fff"/><g class="dot"><circle cx="42" cy="10" r="7" fill="#ff2d3a"/></g></svg><span>Órbita</span></div></div>
+ <div class="o-sheet" id="oSheet"><form class="o-glass"><h4>Seu perfil</h4><p>Personalize como a Órbita aparece para você. Tudo fica cifrado na sua conta.</p>
+<div class="o-pf"><label class="o-ph" for="oFile" title="Trocar foto"><span id="oPhI">·</span><em>📷</em></label><input id="oFile" type="file" accept="image/*" hidden><div style="flex:1"><label class="o-lb" for="oName">Nome</label><input id="oName" maxlength="24" autocomplete="given-name" placeholder="Como quer ser chamado"></div></div>
+<label class="o-lb" for="oBio">Seu foco</label><input id="oBio" maxlength="60" placeholder="Ex.: aprender em público todo dia">
+<div class="o-lb">Cor de destaque</div><div class="o-cols" id="oCols"></div>
+<div class="o-pa"><button type="button" class="o-sm" id="oRm">Remover foto</button></div>
+<button class="o-go" type="submit">Salvar perfil</button></form></div>
+ <div class="o-boot"><div><img src="icons/logo-128.png" alt="" width="96" height="96" class="o-bimg"><span>Órbita</span></div></div>
 </div>
-<div id="hbBar"><button class="home" id="hbHome" title="Início"><span class="mi" style="background:#ff2d3a;border-radius:50%"><svg viewBox="0 0 30 30" width="18" height="18"><circle cx="15" cy="15" r="11" fill="none" stroke="#fff" stroke-width="3"/><circle cx="15" cy="15" r="4" fill="#fff"/></svg></span><span class="nm">Início</span></button><div class="hb-sw" id="hbSw"></div><span class="hb-clk" id="hbClk2"></span></div>
+<div id="hbBar"><button class="home" id="hbHome" title="Início"><span class="mi"><img src="icons/logo-128.png" alt="" width="28" height="28"></span><span class="nm">Início</span></button><div class="hb-sw" id="hbSw"></div><span class="hb-clk" id="hbClk2"></span></div>
 <div id="hbFrames"></div>
 
 <script>
@@ -672,7 +687,10 @@ const R={3:[["05:50","Acordar"],["06:00","Oração e leitura"],["06:20","Café l
 const mn=t=>{const[a,b]=t.split(":").map(Number);return a*60+b};
 const W=["Domingo","Segunda","Terça","Quarta","Quinta","Sexta","Sábado"],M=["jan","fev","mar","abr","mai","jun","jul","ago","set","out","nov","dez"];
 const key=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
-let NAME="";try{NAME=localStorage.getItem("orb-name")||""}catch(e){}
+let NAME="",PF={foto:"",bio:"",cor:"#ff2d3a"};try{NAME=localStorage.getItem("orb-name")||"";Object.assign(PF,JSON.parse(localStorage.getItem("orb-prof")||"{}"))}catch(e){}
+const COLS=["#ff2d3a","#ff8a00","#ffc400","#22c27a","#00b3ff","#3d7bff","#8b5cf6","#ff4fa3"];
+function applyPF(){const h=$("hb");h.style.setProperty("--a",PF.cor);h.style.setProperty("--hc",(A[sel]||{}).c||PF.cor);
+ const av=$("oAv");if(PF.foto){av.style.backgroundImage="url("+PF.foto+")";av.textContent=""}else{av.style.backgroundImage="";av.style.background="linear-gradient(135deg,"+PF.cor+",#ff8a3d)";av.textContent=(NAME||"·").charAt(0).toUpperCase()}}
 let HP=null;const hubPts=()=>{if(HP)return HP;try{const l=JSON.parse(localStorage.getItem("cjc-pts")||"null");if(l&&l.days)return l}catch(e){}return{days:{}}};
 const LV=[[0,"Iniciante"],[30,"Bronze"],[100,"Prata"],[250,"Ouro"],[500,"Diamante"],[1000,"Mestre"],[2000,"Quântico"]];
 const lvl=t=>{let i=0;LV.forEach((l,j)=>{if(t>=l[0])i=j});return LV[i][1]};
@@ -746,13 +764,25 @@ function note(){const n=new Date(),w=n.getDay(),h=n.getHours()+n.getMinutes()/60
  if(matchMedia("(prefers-reduced-motion: reduce)").matches){el.innerHTML=t;return}
  const iv=setInterval(()=>{i+=2;if(i>=plain.length){clearInterval(iv);el.innerHTML=t+'<span class="cur"></span>';return}el.textContent=plain.slice(0,i);el.insertAdjacentHTML("beforeend",'<span class="cur"></span>')},18)}
 function refresh(){const n=new Date();$("oClk").textContent=String(n.getHours()).padStart(2,"0")+":"+String(n.getMinutes()).padStart(2,"0");$("hbClk2").textContent=$("oClk").textContent;
- $("oDate").textContent=W[n.getDay()]+", "+n.getDate()+" de "+M[n.getMonth()];$("oHello").textContent=hello();$("oAv").textContent=(NAME||"·").charAt(0).toUpperCase();
+ $("oDate").textContent=W[n.getDay()]+", "+n.getDate()+" de "+M[n.getMonth()];$("oHello").textContent=hello();$("oDate").textContent=W[n.getDay()]+", "+n.getDate()+" de "+M[n.getMonth()]+(PF.bio?" · "+PF.bio:"");applyPF();
  note();bento();tickNow()}
 /* nome */
-function askName(){$("oName").value=NAME;$("oSheet").classList.add("on");setTimeout(()=>$("oName").focus(),200)}
+let draft={};
+function phPrev(){const p=$("oPhI").parentElement;if(draft.foto){p.style.backgroundImage="url("+draft.foto+")";$("oPhI").textContent=""}else{p.style.backgroundImage="";$("oPhI").textContent=($("oName").value||NAME||"·").charAt(0).toUpperCase()}}
+function askName(){draft={foto:PF.foto,cor:PF.cor};$("oName").value=NAME;$("oBio").value=PF.bio||"";
+ $("oCols").innerHTML=COLS.map(c=>'<button type="button" data-c="'+c+'" style="background:'+c+'" class="'+(c===draft.cor?"on":"")+'" aria-label="Cor"></button>').join("");phPrev();
+ $("oSheet").classList.add("on");if(!NAME)setTimeout(()=>$("oName").focus(),250)}
+$("oCols")&&document.addEventListener("click",e=>{const b=e.target.closest("#oCols button");if(!b)return;draft.cor=b.dataset.c;[...$("oCols").children].forEach(x=>x.classList.toggle("on",x===b));$("hb").style.setProperty("--a",draft.cor)});
+$("oRm").onclick=()=>{draft.foto="";phPrev()};
+$("oName").addEventListener("input",phPrev);
+$("oFile").addEventListener("change",e=>{const f=e.target.files&&e.target.files[0];if(!f)return;const img=new Image(),u=URL.createObjectURL(f);
+ img.onload=()=>{const S=320,c=document.createElement("canvas");c.width=c.height=S;const x=c.getContext("2d"),m=Math.min(img.width,img.height);
+  x.drawImage(img,(img.width-m)/2,(img.height-m)/2,m,m,0,0,S,S);draft.foto=c.toDataURL("image/jpeg",.82);URL.revokeObjectURL(u);phPrev()};img.src=u});
 $("oAv").onclick=askName;
 $("oSheet").addEventListener("click",e=>{if(e.target.id==="oSheet")$("oSheet").classList.remove("on")});
-$("oSheet").querySelector("form").onsubmit=e=>{e.preventDefault();NAME=$("oName").value.trim().slice(0,24);try{localStorage.setItem("orb-name",NAME)}catch(x){}$("oSheet").classList.remove("on");refresh();saveProfile()};
+$("oSheet").addEventListener("click",e=>{if(e.target.id==="oSheet")applyPF()});
+$("oSheet").querySelector("form").onsubmit=e=>{e.preventDefault();NAME=$("oName").value.trim().slice(0,24);PF={foto:draft.foto||"",bio:$("oBio").value.trim().slice(0,60),cor:draft.cor||PF.cor};
+ try{localStorage.setItem("orb-name",NAME);localStorage.setItem("orb-prof",JSON.stringify(PF))}catch(x){}$("oSheet").classList.remove("on");refresh();saveProfile()};
 document.body.style.overflow="hidden";pick(sel,false);refresh();setInterval(tickNow,1000);setInterval(refresh,30000);
 setTimeout(()=>{if(!NAME)askName()},1900);
 let last=null;try{last=sessionStorage.getItem("hb-open")}catch(e){}if(last)openApp(last);
@@ -762,8 +792,8 @@ addEventListener("resize",()=>pick(sel));
 /* conta: ponte para os sistemas, pontos e perfil */
 const acct=(async()=>{try{const[d,u]=await Promise.all([claude.use("db"),claude.use("user")]);return d&&u?{d,id:await u.id()}:null}catch(e){return null}})();
 (async()=>{const h=await acct;if(!h)return;try{const s=await h.d.doc("data/users/"+h.id+"/pts").get();if(s.exists){HP=JSON.parse(JSON.stringify(s.data()));refresh();pick(sel,false)}}catch(e){}
- try{const p=await h.d.doc("data/users/"+h.id+"/perfil").get();if(p.exists&&p.data().nome&&!NAME){NAME=p.data().nome;try{localStorage.setItem("orb-name",NAME)}catch(e){}$("oSheet").classList.remove("on");refresh()}}catch(e){}})();
-async function saveProfile(){const h=await acct;if(h)try{await h.d.doc("data/users/"+h.id+"/perfil").set({nome:NAME})}catch(e){}}
+ try{const p=await h.d.doc("data/users/"+h.id+"/perfil").get();if(p.exists){const d=p.data();if(d.nome)NAME=d.nome;PF={foto:d.foto||"",bio:d.bio||"",cor:d.cor||PF.cor};try{localStorage.setItem("orb-name",NAME);localStorage.setItem("orb-prof",JSON.stringify(PF))}catch(e){}if(NAME&&!$("oSheet").classList.contains("on"))0;if(NAME)$("oSheet").classList.remove("on");refresh()}}catch(e){}})();
+async function saveProfile(){const h=await acct;if(h)try{await h.d.doc("data/users/"+h.id+"/perfil").set({nome:NAME,foto:PF.foto,bio:PF.bio,cor:PF.cor})}catch(e){}}
 addEventListener("message",async e=>{const m=e.data;if(!m||!m.hub)return;const src=Object.values(frames).find(f=>f.contentWindow===e.source);if(!src)return;
  const reply=o=>e.source.postMessage(Object.assign({hubR:1,id:m.id},o),"*");const h=await acct;
  if(m.op==="ok")return reply({v:!!h});if(!h)return reply({err:"sem conta"});if(m.op==="uid")return reply({v:h.id});
