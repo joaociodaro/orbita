@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Estúdio — Roteiros do Canal</title>
+<!--
+VOICE: ordens curtas, segunda pessoa, nada de parágrafo longo.
+IDEA: um estúdio de gravação: escolhe o vídeo, vê os blocos, abre o teleprompter, grava, copia os textos e publica.
+PICTURE: cada vídeo é uma linha do tempo colorida; o teleprompter é tela preta com a frase atual em branco e a palavra-chave em vermelho.
+COLOUR: branco base, preto texto, vermelho #d7191f só em ação, tempo e destaque.
+TYPE: system-ui pesado nos títulos, mono para tempos e contadores.
+LAYOUT: barra lateral de vídeos + área principal; no celular a barra vira faixa horizontal.
+-->
+<style>
+:root{--r:#d7191f;--k:#0b0b0b;--g:#6b6b6b;--l:#ececec;--s:#f7f7f7;--w:#fff;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--k);background:var(--w);-webkit-font-smoothing:antialiased;line-height:1.45}
+button{font:inherit;cursor:pointer}
+.app{display:grid;grid-template-columns:260px 1fr;min-height:100vh}
+aside{border-right:1px solid var(--l);padding:22px 14px;position:sticky;top:0;height:100vh;overflow:auto}
+.logo{font-weight:850;letter-spacing:-.02em;display:flex;align-items:center;gap:8px;padding:0 8px 18px}
+.logo i{width:10px;height:10px;border-radius:50%;background:var(--r);animation:rec 1.6s infinite}
+@keyframes rec{50%{opacity:.2}}
+.grp{font:600 10px var(--mono);letter-spacing:.14em;color:var(--g);padding:16px 8px 6px;text-transform:uppercase}
+.nav{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:none;border:0;border-radius:10px;padding:9px 10px;font-size:14px;color:var(--k);transition:.15s}
+.nav:hover{background:var(--s)}
+.nav.on{background:var(--k);color:var(--w)}
+.nav .ic{width:26px;height:26px;border-radius:7px;background:var(--s);display:grid;place-items:center;font:700 11px var(--mono);flex:none;color:var(--k)}
+.nav.on .ic{background:var(--r);color:var(--w)}
+.nav .dn{margin-left:auto;font:700 11px var(--mono);color:var(--r)}
+main{padding:40px clamp(20px,5vw,64px) 80px;max-width:1080px}
+.view{display:none;animation:in .45s cubic-bezier(.2,.7,.2,1)}
+.view.on{display:block}
+@keyframes in{from{opacity:0;transform:translateY(12px)}}
+.k{font:600 12px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--r);margin-bottom:10px}
+h1{font-size:clamp(30px,4.6vw,48px);line-height:1.02;letter-spacing:-.035em;font-weight:850}
+h2{font-size:20px;letter-spacing:-.02em;margin:34px 0 14px}
+.meta{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.pill{font:600 12px var(--mono);border:1px solid var(--l);border-radius:999px;padding:5px 11px;color:var(--g)}
+.pill.r{border-color:var(--r);color:var(--r)}
+.btn{display:inline-flex;align-items:center;gap:8px;border:0;background:var(--r);color:var(--w);font-weight:700;font-size:14px;padding:12px 18px;border-radius:12px;transition:transform .15s,background .15s}
+.btn:hover{transform:translateY(-2px);background:#b5121a}
+.btn.ghost{background:var(--w);color:var(--k);border:1px solid var(--k)}
+.btn.ghost:hover{background:var(--k);color:var(--w)}
+.actions{display:flex;gap:10px;margin-top:24px;flex-wrap:wrap}
+/* linha do tempo */
+.tl{display:flex;height:46px;border-radius:12px;overflow:hidden;margin-top:28px}
+.tl button{border:0;border-right:2px solid var(--w);color:var(--w);font:600 11px var(--mono);padding:0 4px;transition:filter .2s,flex .3s;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tl button:nth-child(odd){background:var(--k)}.tl button:nth-child(even){background:var(--r)}
+.tl button:hover,.tl button.on{filter:brightness(1.3)}
+/* blocos */
+.blocks{display:grid;gap:10px;margin-top:16px}
+.blk{border:1px solid var(--l);border-radius:14px;padding:16px 18px;display:grid;grid-template-columns:86px 1fr;gap:16px;transition:border-color .2s,transform .2s;opacity:0;transform:translateY(10px);animation:up .5s forwards}
+@keyframes up{to{opacity:1;transform:none}}
+.blk:hover,.blk.on{border-color:var(--k)}
+.blk.on{box-shadow:inset 4px 0 0 var(--r)}
+.blk .t{font:700 13px var(--mono);color:var(--r)}
+.blk .t small{display:block;color:var(--g);font-weight:500;margin-top:2px}
+.blk h3{font-size:15px;margin-bottom:4px}
+.blk .idea{font-size:14px;color:var(--g)}
+.blk .say{display:none;margin-top:10px;font-size:15px;border-left:3px solid var(--r);padding-left:12px}
+.blk.open .say{display:block;animation:in .3s}
+.blk .shot{margin-top:8px;font:600 11px var(--mono);color:var(--k);background:var(--s);display:inline-block;padding:3px 8px;border-radius:6px}
+.tog{margin-top:8px;background:none;border:0;color:var(--r);font-weight:700;font-size:12px}
+/* cards */
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.card{border:1px solid var(--l);border-radius:14px;padding:18px;transition:.2s}
+.card:hover{border-color:var(--k);transform:translateY(-3px)}
+.card .n{font:800 30px/1 var(--mono);color:var(--r)}
+.card h3{font-size:15px;margin:10px 0 4px}
+.card p{font-size:13px;color:var(--g)}
+.dark{background:var(--k);color:var(--w);border-color:var(--k)}
+.dark p{color:#bdbdbd}
+/* hoje */
+.today{background:var(--k);color:var(--w);border-radius:20px;padding:30px;margin-top:24px;display:grid;grid-template-columns:1fr auto;gap:20px;align-items:center}
+.today h3{font-size:26px;letter-spacing:-.02em}
+.today p{color:#bdbdbd;margin-top:6px}
+.today .big{font:800 64px/1 var(--mono);color:var(--r)}
+.todo{margin-top:14px;display:flex;flex-wrap:wrap;gap:8px}
+.todo span{background:#1f1f1f;border-radius:999px;padding:6px 12px;font-size:13px}
+.todo span b{color:var(--r);margin-right:6px;font-family:var(--mono)}
+/* celular short */
+.phones{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:24px}
+.ph{border:2px solid var(--k);border-radius:26px;aspect-ratio:9/16;padding:18px 16px;display:flex;flex-direction:column;gap:10px;position:relative;overflow:hidden;cursor:pointer;transition:transform .2s}
+.ph:hover{transform:translateY(-4px)}
+.ph .when{font:700 10px var(--mono);color:var(--r)}
+.ph .hk{font-weight:850;font-size:18px;line-height:1.12}
+.ph .dr{flex:1;display:grid;place-items:center}
+.ph .sec{font:600 11px var(--mono);color:var(--g)}
+.ph .sec b{color:var(--k)}
+.ph .go{position:absolute;right:14px;bottom:14px;width:40px;height:40px;border-radius:50%;background:var(--r);color:#fff;display:grid;place-items:center;font-size:14px}
+/* copiar */
+.cp{border:1px solid var(--l);border-radius:14px;padding:16px 18px;margin-top:10px;display:grid;grid-template-columns:1fr auto;gap:14px;align-items:start}
+.cp .lb{font:600 11px var(--mono);color:var(--g);letter-spacing:.08em;text-transform:uppercase}
+.cp .tx{font-size:14px;margin-top:4px;white-space:pre-line}
+.cpb{border:1px solid var(--k);background:var(--w);border-radius:10px;padding:8px 12px;font-size:12px;font-weight:700;transition:.15s;min-width:84px}
+.cpb:hover{background:var(--k);color:var(--w)}
+.cpb.ok{background:var(--r);border-color:var(--r);color:#fff}
+/* checklist */
+.chk label{display:flex;gap:12px;align-items:center;padding:11px 0;border-bottom:1px solid var(--l);font-size:14px;cursor:pointer}
+.chk input{appearance:none;width:20px;height:20px;border:2px solid var(--k);border-radius:6px;display:grid;place-items:center;flex:none;transition:.15s;cursor:pointer}
+.chk input:checked{background:var(--r);border-color:var(--r)}
+.chk input:checked:after{content:"";width:5px;height:10px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg) translate(-1px,-1px)}
+.chk input:checked+span{color:var(--g);text-decoration:line-through}
+.prog{height:6px;background:var(--l);border-radius:9px;overflow:hidden;margin-top:18px}
+.prog b{display:block;height:100%;background:var(--r);width:0;transition:width .5s}
+/* dias */
+.days{display:flex;gap:8px;margin-top:22px;flex-wrap:wrap}
+.days button{border:1px solid var(--k);background:var(--w);border-radius:12px;padding:10px 16px;font-weight:700;font-size:14px;transition:.15s}
+.days button.on{background:var(--k);color:var(--w)}
+.days button small{display:block;font:500 11px var(--mono);color:var(--r)}
+.score{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:14px}
+.score div{background:var(--s);border-radius:12px;padding:14px 10px;text-align:center}
+.score b{display:block;font:800 22px var(--mono);color:var(--r)}
+.score small{font-size:11px;color:var(--g)}
+.warn{margin-top:18px;border:1px solid var(--r);border-radius:14px;padding:14px 16px;font-size:14px;display:flex;gap:12px;align-items:flex-start}
+.warn b{color:var(--r);font:800 18px var(--mono)}
+/* teleprompter */
+#tp{position:fixed;inset:0;background:#000;color:#fff;z-index:50;display:none;flex-direction:column}
+#tp.on{display:flex;animation:in .3s}
+.tpt{display:flex;align-items:center;gap:14px;padding:16px 22px;border-bottom:1px solid #222;font:600 13px var(--mono)}
+.tpt .rec{display:flex;align-items:center;gap:8px;color:var(--r)}
+.tpt .rec i{width:10px;height:10px;border-radius:50%;background:var(--r);animation:rec 1.2s infinite}
+.tpt .sp{margin-left:auto;display:flex;gap:8px}
+.tpt button{background:#1a1a1a;color:#fff;border:1px solid #333;border-radius:9px;padding:7px 12px;font:600 12px var(--mono)}
+.tpt button:hover{border-color:var(--r)}
+.tpb{flex:1;display:flex;flex-direction:column;justify-content:center;padding:4vh 8vw;overflow:hidden}
+.tpb .lbl{font:700 14px var(--mono);color:var(--r);letter-spacing:.1em;text-transform:uppercase;margin-bottom:18px}
+.tpb .txt{font-size:clamp(26px,4.2vw,54px);line-height:1.22;font-weight:700;letter-spacing:-.01em;animation:in .4s}
+.tpb .txt em{font-style:normal;color:var(--r)}
+.tpb .act{margin-top:22px;font:600 15px var(--mono);color:#8a8a8a}
+.tpf{display:flex;gap:6px;padding:16px 22px}
+.tpf i{flex:1;height:5px;border-radius:9px;background:#222;transition:background .3s}
+.tpf i.d{background:var(--r)}
+.tpn{display:flex;justify-content:space-between;padding:0 22px 22px}
+.tpn button{background:none;border:1px solid #333;color:#fff;border-radius:12px;padding:12px 22px;font-weight:700}
+.tpn button.nx{background:var(--r);border-color:var(--r)}
+#toast{position:fixed;bottom:22px;left:50%;transform:translate(-50%,80px);background:var(--k);color:#fff;padding:10px 18px;border-radius:12px;font-size:13px;transition:transform .3s;z-index:60}
+#toast.on{transform:translate(-50%,0)}
+@media(max-width:860px){.app{grid-template-columns:1fr}aside{position:sticky;height:auto;display:flex;gap:6px;overflow-x:auto;padding:10px;border-right:0;border-bottom:1px solid var(--l);z-index:5;background:#fff}.logo,.grp{display:none}.nav{width:auto;white-space:nowrap}.nav .dn{display:none}.phones{grid-template-columns:1fr}.blk{grid-template-columns:1fr;gap:6px}.today{grid-template-columns:1fr}.score{grid-template-columns:repeat(2,1fr)}.tl button{font-size:9px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.blk{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<div class="app">
+<aside id="side"></aside>
+<main id="main"></main>
+</div>
+
+<div id="tp">
+  <div class="tpt"><span class="rec"><i></i><span id="tpc">00:00</span></span><span id="tpname"></span>
+    <span class="sp"><button id="tpz">A−</button><button id="tpZ">A+</button><button id="tpx">Fechar ✕</button></span></div>
+  <div class="tpb"><div class="lbl" id="tpl"></div><div class="txt" id="tpt"></div><div class="act" id="tpa"></div></div>
+  <div class="tpf" id="tpf"></div>
+  <div class="tpn"><button id="tpp">← Anterior</button><button class="nx" id="tpn">Próximo →</button></div>
+</div>
+<div id="toast"></div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const hl=s=>esc(s).replace(/\*(.+?)\*/g,"<em>$1</em>");
+
+/* ===== ROTEIROS ===== cada bloco: [tempo, título, ideia curta, fala (teleprompter), tomada] */
+const V={
+v0:{nm:"Vídeo 0",tt:"Vou aprender computação quântica do zero (e mostrar tudo)",dur:"5–7 min",cam:"Só webcam, olhando para a câmera",when:"Gravar dia 1 · publicar dia 2",
+ b:[["0:00","Gancho","A meta e o ponto de partida.","Daqui a *16 semanas* eu quero rodar um programa num computador quântico de verdade. Hoje eu não sei nem o que é um qubit direito. Vou estudar todo dia e *mostrar tudo* aqui: o que eu aprendi, onde eu travei e quanto tempo levou.",""],
+ ["0:20","Quem sou eu","Formação + a barreira é conhecimento.","Meu nome é João, sou formado em Ciência da Computação e trabalho com tecnologia. Computação quântica sempre pareceu coisa de físico em laboratório. Só que hoje a IBM deixa qualquer pessoa rodar código nos computadores quânticos dela, *de graça*, pela internet. Então a barreira não é mais acesso. *É conhecimento.*",""],
+ ["1:00","O que é (e o que não é)","Bit vs. qubit e o grande mito.","Um computador normal trabalha com *bits*: 0 ou 1. Um computador quântico trabalha com *qubits*, que seguem as regras da física quântica. Tem um mito muito comum: que ele testa todas as respostas ao mesmo tempo. *Não é bem assim*, e entender por que não é assim é justamente o que eu quero aprender. Ele não vai substituir seu notebook. Ele promete ser muito melhor em problemas específicos: simular moléculas, otimização e quebrar certos tipos de criptografia.",""],
+ ["2:30","O plano","16 semanas, só material gratuito.","O plano tem *16 semanas*, só com material gratuito. As três primeiras são de matemática, álgebra linear, porque *qubit é vetor e porta quântica é matriz*. Depois vem o curso de um professor que foi diretor de educação quântica da IBM. E no fim, um projeto rodando em máquina real. Todo domingo sai um vídeo com a semana inteira.","Mostrar a página do plano (10 s)"],
+ ["4:00","As regras","3 regras: constância, erros à mostra, valor de graça.","Três regras. *Um*: estudar todo dia, nem que seja pouco. *Dois*: mostrar as dúvidas e os erros, não só o que deu certo. *Três*: tudo o que eu aprender vira conteúdo aqui, *de graça*. Lá no final, com o que vocês mais pedirem, eu monto um *curso completo em português*, porque quase não existe material bom sobre isso no Brasil.",""],
+ ["5:00","Chamada","Inscrição + pergunta nos comentários.","Se você quer aprender junto, se inscreve e ativa o sininho. Comenta aqui: *o que você acha que é um computador quântico?* Vou ler os comentários e responder no vídeo da semana. Bora.",""]],
+ extra:["Tela do plano (10 s)","Você criando a conta na IBM (10 s)","Capa do livro do Bernhardt (5 s)"]},
+s1:{nm:"Short 1",tt:"Um qubit é só uma seta?!",dur:"40–60 s · 9:16",cam:"Webcam + papel",when:"Gravar dia 2 · publicar dia 3",
+ b:[["0:00","Gancho","Texto na tela + fala.","Aprendi hoje que *um qubit é basicamente uma seta*. Olha só.",""],
+ ["0:05","Explicação","Desenhe as duas setas.","No vídeo do 3Blue1Brown, vetor é uma seta, ou uma lista de números. Em computação quântica, *o 0 é uma seta e o 1 é outra seta*. Um qubit pode ser uma *combinação* das duas. Quando você mede, ele vira 0 ou 1, e o tamanho de cada parte diz a *chance* de cada resultado.","Desenhar as duas setas no papel"],
+ ["0:45","Fechamento","Gancho para o próximo.","Os números na verdade podem ser complexos, mas isso fica pra outro dia. *Dia 2 de 112* aprendendo computação quântica.",""]]},
+s2:{nm:"Short 2",tt:"O NOT quântico é uma tabela de 4 números",dur:"40–60 s · 9:16",cam:"Webcam + papel",when:"Gravar dia 4 · publicar dia 5",
+ b:[["0:00","Gancho","Porta = matriz.","Toda porta lógica quântica é *uma matriz*. Deixa eu te mostrar a mais simples.",""],
+ ["0:05","Explicação","Escreva [0 1 / 1 0].","Matriz é uma tabela de números que *transforma setas*: gira, estica, espelha. A porta X, o NOT quântico, é essa aqui. Ela pega a seta do 0 e transforma na seta do 1, e vice-versa. É o mesmo *NOT da programação*, só que escrito como matriz.","Escrever a matriz no papel"],
+ ["0:45","Fechamento","Promessa de código.","Semana que vem eu *rodo isso no código*. Dia 4 de 112.",""]]},
+s3:{nm:"Short 3",tt:"O experimento de 1922 que deu origem ao qubit",dur:"40–60 s · 9:16",cam:"Webcam + papel",when:"Gravar dia 5 · publicar dia 6",
+ b:[["0:00","Gancho","História curiosa.","Em *1922*, dois físicos jogaram átomos de prata num ímã e o resultado *não fazia sentido*.",""],
+ ["0:05","Explicação","Desenhe as duas manchas.","É o experimento de *Stern-Gerlach*, capítulo 1 do livro que estou lendo. A física clássica previa uma mancha espalhada na placa. Apareceram *só duas manchas*. Essa propriedade, o spin, quando medida só dá dois resultados. *Igual a um bit.* É por isso que o spin pode ser usado como qubit.","Desenhar as duas manchas"],
+ ["0:45","Fechamento","Puxa para o vídeo longo.","Dia 5 de 112. *O vídeo da semana completa sai domingo.*",""]]},
+sem:{nm:"Semana 1",tt:"Semana 1 estudando computação quântica do zero: o que eu aprendi",dur:"12–15 min",cam:"Brutos do OBS + webcam",when:"Fechamento no dia 6 · publicar dia 7",
+ b:[["0:00","Gancho","O melhor corte da semana.","Semana 1. *[X] horas* de estudo, 3 vídeos de matemática, 1 capítulo de livro. E a primeira coisa que eu aprendi é que *[maior surpresa da semana]*.","Corte de você travado ou tendo um 'ahh, entendi'"],
+ ["0:30","Setup","Onde e com o quê.","Esse é o lugar onde eu estudo, e essas são as ferramentas. *Todas gratuitas.*","Conta IBM, livro, mesa"],
+ ["1:30","Vetores","O Short 1 com calma.","Vetor é uma seta, ou uma lista de números. E isso importa porque *o estado de um qubit é um vetor*.","Brutos do dia 2 + papel"],
+ ["4:00","Base e combinações","0 e 1 como setas básicas.","Todo vetor pode ser escrito como *mistura de dois vetores básicos*. No quântico, esses dois são o 0 e o 1. *[Sua dúvida do dia.]*","Brutos do dia 3"],
+ ["6:00","Matrizes","A porta X.","Matriz é uma transformação. A porta X é o exemplo mais simples: *troca o 0 pelo 1*.","Brutos do dia 4 + papel"],
+ ["8:30","O livro e o spin","Stern-Gerlach.","O experimento de Stern-Gerlach mostrou que o spin só tem *dois valores*. *[O que você achou do capítulo.]*","Livro + desenho"],
+ ["10:30","Onde travei","Não corte este bloco.","A parte mais difícil da semana foi *[dúvida]*, e eu resolvi assim: *[como]*.","Webcam"],
+ ["12:00","Comentários","Responder 2 ou 3.","Vocês comentaram no vídeo 0... *[ler e responder 2 ou 3 comentários]*.","Print dos comentários"],
+ ["13:00","Próxima semana","Chamada.","Semana 2: mais álgebra linear e o capítulo sobre qubits. *Se inscreve e comenta sua dúvida* que eu tento responder estudando.","Webcam"]],
+ extra:["Acelere 2x a 4x os trechos de estudo, com contador de horas no canto"]}};
+
+/* vídeo do dia */
+const QD=[["Gancho","0:00","A melhor frase do dia","Grave à noite"],["05:50","0:20","Rosto, água, meta do dia em 1 frase","Acordar"],["Treino","1:00","Clipes + carga ou distância na tela","Academia"],["Negócios","2:00","O que decidiu hoje e por quê","Escritório · Lastro · Vortus"],["Quântica","4:00","Conceito do dia no papel + onde travou","11:50 e 20:45"],["Rua","7:00","Vendas, lucro, 1 conversa nova","15:30–18:00"],["Reflexão","9:00","3 gratidões + 1 lição + placar","22:15"]];
+const DIAS={
+qua:{d:"Quarta 9/12",n:1,tema:"O primeiro dia",tt:"Dia 1: comecei a aprender computação quântica (e vendi mousse)",gancho:"Hoje eu acordei *05:50* para começar uma coisa que vai levar *112 dias*.",neg:"13:00 Lastro: a decisão do dia com o sócio, contada como lição.",q:"11:50 criar a conta IBM · 20:45 3Blue1Brown cap. 1: vetor é uma seta.",rua:"Primeira venda gravada + compra dos ingredientes 18:15 (mostre o custo real).",net:"Pergunte a um cliente o que ele faz.",ref:"Por que eu decidi fazer tudo isso em público?"},
+qui:{d:"Quinta 10/12",n:2,tema:"O dia da produção",tt:"Dia 2: 3 horas fazendo mousse antes de estudar física quântica",gancho:"*3 horas* fazendo mousse e *1 hora* estudando matemática quântica. Qual cansa mais?",neg:"Timelapse da produção 12:30–15:30: rendimento, custo por unidade, preço. Vortus 21:45: 1 aprendizado.",q:"11:50 revisar vetor · 20:45 cap. 2: o 0 e o 1 como setas básicas.",rua:"Vendas do dia e lucro.",net:"A melhor conversa do dia.",ref:"O que fazer mousse me ensina sobre construir empresa."},
+sex:{d:"Sexta 11/12",n:3,tema:"O balanço",tt:"Dia 3: os números reais da minha primeira semana",gancho:"Primeira semana: *quanto eu vendi*, quanto eu estudei e *onde eu falhei*.",neg:"13:00 revisão da semana com números: escritório, Lastro, Vortus, mousse.",q:"14:00 revisão (45 min) + Bernhardt cap. 1: Stern-Gerlach.",rua:"Último dia de vendas, lucro total da semana.",net:"Uma conversa de negócios da semana.",ref:"A nota de 0 a 10 para a semana, e o porquê."}};
+
+/* publicação */
+const PUB=[["Vídeo 0 · título","Vou aprender computação quântica do zero (e mostrar tudo)"],["Vídeo 0 · thumbnail","DO ZERO em 16 semanas"],
+["Vídeo 0 · descrição","Decidi aprender computação quântica do zero em 16 semanas e mostrar tudo aqui: rotina, aulas, dúvidas e código rodando em computador quântico de verdade. Só material gratuito.\n\nMateriais que vou usar:\n- Essence of Linear Algebra (3Blue1Brown)\n- Understanding Quantum Information and Computation (John Watrous, IBM Quantum)\n- Quantum Computing for Everyone (Chris Bernhardt)\n\nMe acompanha: um vídeo por dia mostrando o processo.\n\n#computacaoquantica #qubit #programacao"],
+["Short 1 · título","Um qubit é só uma seta?!"],["Short 2 · título","O NOT quântico é uma tabela de 4 números"],["Short 3 · título","O experimento de 1922 que deu origem ao qubit"],
+["Legenda dos curtos","Dia [N] de 112 aprendendo computação quântica do zero. Comenta sua dúvida 👇 #computacaoquantica #qubit #aprendendo"],
+["Semana 1 · título","Semana 1 estudando computação quântica do zero: o que eu aprendi"],["Semana 1 · thumbnail","SEMANA 1"],
+["Semana 1 · descrição","Semana 1 da jornada: vetores, matrizes e o experimento que mostrou que o spin só tem dois valores. [X] horas de estudo, sem cortes nas partes em que eu travei.\n\n0:00 Resumo da semana\n1:30 Vetores\n4:00 Base e combinações\n6:00 Matrizes e a porta X\n8:30 Stern-Gerlach e o spin\n10:30 Onde eu travei\n12:00 Respondendo comentários\n\nMateriais da semana: 3Blue1Brown caps. 1 a 3 + Bernhardt cap. 1."],
+["Vídeo do dia · descrição","Dia [N] de 112. Hoje: [o que aconteceu em 1 frase].\n\n05:50 acordar · treino · escritório · negócios · quântica · venda de mousse · reflexão\n\nPlacar do dia: [X] h de estudo · [X] mousses · R$ [X] de lucro · [pessoa nova]\n\nConceito quântico de hoje: [1 frase]\n\n0:00 Gancho · 0:20 Manhã · 1:00 Treino · 2:00 Negócios · 4:00 Quântica · 7:00 Rua · 9:00 Reflexão\n#rotina #computacaoquantica #empreendedorismo #produtividade"],
+["Tags do YouTube","computação quântica, qubit, computador quântico, aprender computação quântica, IBM quantum, Qiskit, álgebra linear, física quântica, programação, rotina, empreendedorismo"],
+["Banner do canal","ADVOGADO · EMPRESÁRIO · APRENDENDO COMPUTAÇÃO QUÂNTICA DO ZERO\nVídeo novo todo dia às 12h · Resumo da semana aos domingos"],
+["Bio do canal","Sou formado em Ciência da Computação e decidi aprender computação quântica do zero, mostrando tudo: rotina, aulas, dúvidas, erros e código rodando em computador quântico de verdade. Um vídeo por dia mostrando o processo, sem filtro."]];
+
+const CHK=[["Antes de começar",["Nome do canal escolhido (Qubit do Zero · Do Zero ao Qubit · João Quântico)","Canal criado no YouTube, TikTok e Instagram","Bio e banner no ar","OBS: cena tela+webcam e cena só webcam","Gravação de teste com áudio ok","Pastas: brutos · editados · thumbs"]],
+["Gravar",["Vídeo 0","Short 1","Short 2","Short 3","Vídeo do dia 1 (qua)","Vídeo do dia 2 (qui)","Vídeo do dia 3 (sex)","Brutos do OBS de todo estudo","Fechamento do vídeo da Semana 1"]],
+["Publicar",["Vídeo 0","Short 1","Short 2","Short 3","Vídeos do dia","Vídeo da Semana 1","Comentários respondidos","Números da semana anotados"]]];
+
+/* ===== NAV ===== */
+const NAV=[["g","Começar"],["hoje","Hoje","▶"],["setup","Setup","⚙"],["g","Roteiros"],["v0","Vídeo 0","0"],["shorts","Shorts","3"],["dia","Vídeo do dia","D"],["sem","Semana 1","S"],["g","Publicar"],["pub","Textos prontos","T"],["chk","Checklist","✓"]];
+let view="hoje";
+const side=$("side");
+side.innerHTML='<div class="logo"><i></i>Estúdio</div>'+NAV.map(n=>n[0]==="g"?'<div class="grp">'+n[1]+'</div>':'<button class="nav" data-v="'+n[0]+'"><span class="ic">'+n[2]+'</span>'+n[1]+'<span class="dn" id="dn-'+n[0]+'"></span></button>').join("");
+side.addEventListener("click",e=>{const b=e.target.closest(".nav");if(b)go(b.dataset.v)});
+
+let S={};try{S=JSON.parse(localStorage.getItem("estudio-v1")||"{}")}catch(e){}
+const save=()=>{try{localStorage.setItem("estudio-v1",JSON.stringify(S))}catch(e){}};
+
+/* ===== VIEWS ===== */
+const blocksHTML=k=>{const v=V[k];
+ return '<div class="tl">'+v.b.map((b,i)=>'<button data-tl="'+i+'" style="flex:'+(i+1<v.b.length?tsec(v.b[i+1][0])-tsec(b[0]):Math.max(30,tsec(b[0])*.2))+'" title="'+esc(b[1])+'">'+esc(b[1])+'</button>').join("")+'</div>'+
+ '<div class="blocks">'+v.b.map((b,i)=>'<div class="blk" id="b-'+k+'-'+i+'" style="animation-delay:'+(i*.05)+'s"><div class="t">'+b[0]+'<small>bloco '+(i+1)+'</small></div><div><h3>'+esc(b[1])+'</h3><div class="idea">'+esc(b[2])+'</div>'+(b[4]?'<div class="shot">🎥 '+esc(b[4])+'</div>':'')+'<div class="say">'+hl(b[3])+'</div><button class="tog" data-blk>Ver a fala ↓</button></div></div>').join("")+'</div>'};
+const tsec=t=>{const [m,s]=t.split(":").map(Number);return m*60+s||1};
+const head=(k,extra)=>{const v=V[k];return '<div class="k">'+v.nm+' · '+v.when+'</div><h1>'+esc(v.tt)+'</h1><div class="meta"><span class="pill r">'+v.dur+'</span><span class="pill">'+v.cam+'</span><span class="pill">'+v.b.length+' blocos</span></div><div class="actions"><button class="btn" data-tp="'+k+'">▶ Abrir teleprompter</button><button class="btn ghost" data-copy="'+esc(v.tt)+'">Copiar título</button></div>'};
+
+function render(){
+ const m=$("main");let h="";
+ if(view==="hoje"){
+  const wd=new Date().getDay();const key=wd===3?"qua":wd===4?"qui":wd===5?"sex":null;
+  const d=key?DIAS[key]:null;
+  h='<div class="k">Estúdio de gravação</div><h1>O que gravar hoje</h1>'+
+  '<div class="today"><div><div class="k" style="color:#9a9a9a">'+(d?d.d:"Sem vídeo do dia programado")+'</div><h3>'+(d?esc(d.tema):"Revise e planeje")+'</h3><p>'+(d?esc(d.tt):"Use este dia para editar, publicar ou planejar a próxima semana.")+'</p>'+
+  '<div class="todo"><span><b>1</b>Ligar o OBS no estudo</span><span><b>2</b>Gravar os 7 quadros</span><span><b>3</b>Anotar o placar</span></div></div><div class="big">'+(d?"D"+d.n:"—")+'</div></div>'+
+  (d?'<div class="actions"><button class="btn" data-go="dia" data-day="'+key+'">Abrir o roteiro de hoje</button></div>':'')+
+  '<h2>Fluxo de cada vídeo</h2><div class="grid">'+[["01","Escolha o vídeo","Na barra lateral."],["02","Leia os blocos","Só a ideia de cada um."],["03","Teleprompter","Tela cheia, um bloco por vez."],["04","Copie e publique","Título, descrição e tags prontos."]].map(x=>'<div class="card"><div class="n">'+x[0]+'</div><h3>'+x[1]+'</h3><p>'+x[2]+'</p></div>').join("")+'</div>'+
+  '<h2>Calendário de gravação</h2><div class="grid">'+[["Dia 1","Vídeo 0","Montar o canal"],["Dia 2","Short 1","Publica o vídeo 0"],["Dia 4","Short 2","—"],["Dia 5","Short 3","Publica Short 2"],["Dia 6","Fechamento","Edita a Semana 1"],["Dia 7","Semana 1","Publica e responde"]].map(x=>'<div class="card"><div class="k" style="margin:0">'+x[0]+'</div><h3>'+x[1]+'</h3><p>'+x[2]+'</p></div>').join("")+'</div>';
+ }
+ if(view==="setup"){
+  h='<div class="k">Antes de gravar</div><h1>Setup em 6 peças</h1><p class="idea" style="color:var(--g);margin-top:10px">Tudo gratuito ou com o que você já tem.</p><div class="grid" style="margin-top:26px">'+
+  [["🎛","OBS Studio","Cena 1: tela + webcam no canto. Cena 2: só webcam."],["🎙","Áudio","Lapela ou fone com microfone. Áudio ruim derruba mais que imagem ruim."],["💡","Luz","Janela ou luminária na sua frente. Nunca atrás."],["📐","Formato","1080p. Curtos: só webcam, corte em 9:16."],["✂","Edição","CapCut desktop. DaVinci se quiser mais."],["📁","Pastas","Curso Quantico/Semana 01/ → brutos · editados · thumbs"]].map(x=>'<div class="card"><div class="n" style="font-size:28px">'+x[0]+'</div><h3>'+x[1]+'</h3><p>'+x[2]+'</p></div>').join("")+'</div>'+
+  '<div class="warn"><b>●</b><div><strong>Regra de ouro:</strong> sempre que estudar, deixe o OBS gravando. Os brutos viram o vídeo de domingo.</div></div>'+
+  '<h2>Thumbnail</h2><div class="grid"><div class="card dark"><div class="n">1</div><h3>Rosto grande</h3><p>Expressão real.</p></div><div class="card dark"><div class="n">4</div><h3>Palavras no máximo</h3><p>Fonte grossa.</p></div><div class="card dark"><div class="n">1</div><h3>Elemento visual</h3><p>Seta, matriz, livro, mousse.</p></div></div>';
+ }
+ if(view==="v0"||view==="sem"){h=head(view)+blocksHTML(view)+(V[view].extra?'<h2>'+(view==="v0"?"Tomadas extras":"Edição")+'</h2><div class="grid">'+V[view].extra.map(x=>'<div class="card"><p style="color:var(--k)">'+esc(x)+'</p></div>').join("")+'</div>':"")}
+ if(view==="shorts"){
+  const draw={s1:'<svg width="130" height="110" viewBox="0 0 130 110"><line x1="20" y1="95" x2="20" y2="10" stroke="#0b0b0b" stroke-width="4"/><line x1="20" y1="95" x2="115" y2="95" stroke="#0b0b0b" stroke-width="4"/><line x1="20" y1="95" x2="85" y2="30" stroke="#d7191f" stroke-width="5" stroke-linecap="round"><animate attributeName="x2" values="20;85;115;85;20" dur="4s" repeatCount="indefinite"/><animate attributeName="y2" values="10;30;95;30;10" dur="4s" repeatCount="indefinite"/></line><text x="8" y="12" font-family="monospace" font-size="12" font-weight="700">0</text><text x="112" y="108" font-family="monospace" font-size="12" font-weight="700">1</text></svg>',
+  s2:'<div style="font:800 38px/1.1 var(--mono);text-align:center">[<span style="color:var(--r)">0 1</span>]<br>[<span style="color:var(--r)">1 0</span>]</div>',
+  s3:'<svg width="130" height="110" viewBox="0 0 130 110"><path d="M8 55 C55 55 75 25 108 25 M8 55 C55 55 75 85 108 85" stroke="#ececec" stroke-width="4" fill="none"/><rect x="108" y="6" width="7" height="98" fill="#0b0b0b"/><circle cx="111" cy="25" r="8" fill="#d7191f"><animate attributeName="r" values="0;8;8" dur="2.4s" repeatCount="indefinite"/></circle><circle cx="111" cy="85" r="8" fill="#d7191f"><animate attributeName="r" values="0;8;8" dur="2.4s" begin=".3s" repeatCount="indefinite"/></circle></svg>'};
+  h='<div class="k">3 curtos · 9:16 · 40 a 60 s</div><h1>Shorts da Semana 1</h1><div class="meta"><span class="pill">YouTube Shorts</span><span class="pill">TikTok</span><span class="pill">Reels</span><span class="pill r">Legenda grande automática</span></div>'+
+  '<div class="phones">'+["s1","s2","s3"].map(k=>{const v=V[k];return '<div class="ph" data-tp="'+k+'"><div class="when">'+v.when.toUpperCase()+'</div><div class="hk">'+esc(v.tt)+'</div><div class="dr">'+draw[k]+'</div><div class="sec"><b>0:00</b> gancho · <b>0:05</b> explica · <b>0:45</b> fecha</div><div class="go">▶</div></div>'}).join("")+'</div>'+
+  '<p style="color:var(--g);font-size:13px;margin-top:14px">Toque num celular para abrir o teleprompter.</p>'+
+  ["s1","s2","s3"].map(k=>'<h2>'+V[k].nm+' · '+esc(V[k].tt)+'</h2>'+blocksHTML(k)).join("");
+ }
+ if(view==="dia"){
+  const key=S.day||"qua",d=DIAS[key];
+  h='<div class="k">Formato fixo · 8 a 12 min · publica 12h do dia seguinte</div><h1>Vídeo do dia</h1>'+
+  '<div class="tl">'+QD.map((q,i)=>'<button style="flex:'+[20,40,60,120,180,120,90][i]+'">'+q[0]+'</button>').join("")+'</div>'+
+  '<div class="grid" style="margin-top:14px">'+QD.map((q,i)=>'<div class="card" style="animation:up .5s '+(i*.05)+'s backwards"><div class="k" style="margin:0">'+q[1]+' · '+q[3]+'</div><h3>'+(i+1)+'. '+q[0]+'</h3><p>'+q[2]+'</p></div>').join("")+'</div>'+
+  '<h2>Placar (sempre no fim)</h2><div class="score">'+[["h","de estudo"],["✓","treino"],["#","mousses"],["R$","lucro"],["+1","pessoa nova"]].map(x=>'<div><b>'+x[0]+'</b><small>'+x[1]+'</small></div>').join("")+'</div>'+
+  '<div class="warn"><b>§</b><div><strong>Sigilo:</strong> no quadro de negócios, fale de gestão e decisão. Nunca caso, parte, valor ou tribunal.</div></div>'+
+  '<h2>Roteiro do dia</h2><div class="days">'+Object.keys(DIAS).map(k=>'<button data-day="'+k+'" class="'+(k===key?"on":"")+'">'+DIAS[k].d+'<small>DIA '+DIAS[k].n+'</small></button>').join("")+'</div>'+
+  '<div style="margin-top:18px"><div class="k">'+esc(d.tema)+'</div><h1 style="font-size:30px">'+esc(d.tt)+'</h1><div class="actions"><button class="btn" data-tp="dia-'+key+'">▶ Teleprompter do dia</button><button class="btn ghost" data-copy="'+esc(d.tt)+'">Copiar título</button></div></div>'+
+  '<div class="blocks">'+[["Gancho",d.gancho],["Negócios",d.neg],["Quântica",d.q],["Rua",d.rua],["Networking",d.net],["Reflexão",d.ref]].map((x,i)=>'<div class="blk open" style="animation-delay:'+(i*.05)+'s"><div class="t">'+x[0]+'</div><div><div class="idea" style="color:var(--k);font-size:15px">'+hl(x[1])+'</div></div></div>').join("")+'</div>';
+ }
+ if(view==="pub"){
+  h='<div class="k">Copiar e colar</div><h1>Textos prontos</h1><p style="color:var(--g);margin-top:10px">Troque o que está entre colchetes antes de publicar.</p>'+
+  PUB.map((p,i)=>'<div class="cp"><div><div class="lb">'+esc(p[0])+'</div><div class="tx">'+esc(p[1])+'</div></div><button class="cpb" data-ci="'+i+'">Copiar</button></div>').join("");
+ }
+ if(view==="chk"){
+  let tot=0,done=0;CHK.forEach((g,gi)=>g[1].forEach((_,ti)=>{tot++;if(S["c"+gi+"-"+ti])done++}));
+  h='<div class="k">Semana 1</div><h1>Checklist · '+Math.round(done/tot*100)+'%</h1><div class="prog"><b style="width:'+(done/tot*100)+'%"></b></div>'+
+  CHK.map((g,gi)=>'<h2>'+g[0]+'</h2><div class="chk">'+g[1].map((t,ti)=>'<label><input type="checkbox" data-c="c'+gi+'-'+ti+'"'+(S["c"+gi+"-"+ti]?" checked":"")+'><span>'+esc(t)+'</span></label>').join("")+'</div>').join("");
+ }
+ m.innerHTML='<div class="view on">'+h+'</div>';
+ document.querySelectorAll(".nav").forEach(b=>b.classList.toggle("on",b.dataset.v===view));
+ window.scrollTo({top:0,behavior:"smooth"});
+}
+function go(v){view=v;render()}
+
+/* ===== interações ===== */
+const toast=t=>{const e=$("toast");e.textContent=t;e.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove("on"),1800)};
+const copy=(t,btn)=>{(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>{toast("Copiado");if(btn){btn.classList.add("ok");btn.textContent="Copiado ✓";setTimeout(()=>{btn.classList.remove("ok");btn.textContent="Copiar"},1500)}}).catch(()=>toast("Não deu para copiar aqui. Selecione o texto."))};
+$("main").addEventListener("click",e=>{
+ const t=e.target;
+ const tg=t.closest("[data-blk]");if(tg){const b=tg.closest(".blk");b.classList.toggle("open");tg.textContent=b.classList.contains("open")?"Esconder a fala ↑":"Ver a fala ↓";return}
+ const tl=t.closest("[data-tl]");if(tl){const p=tl.parentElement.nextElementSibling;const b=p.children[+tl.dataset.tl];p.querySelectorAll(".blk").forEach(x=>x.classList.remove("on"));b.classList.add("on","open");b.scrollIntoView({behavior:"smooth",block:"center"});return}
+ const tp=t.closest("[data-tp]");if(tp){openTP(tp.dataset.tp);return}
+ const cp=t.closest("[data-copy]");if(cp){copy(cp.dataset.copy);return}
+ const ci=t.closest("[data-ci]");if(ci){copy(PUB[+ci.dataset.ci][1],ci);return}
+ const dy=t.closest("[data-day]");if(dy){S.day=dy.dataset.day;save();if(dy.dataset.go)view=dy.dataset.go;render();return}
+});
+$("main").addEventListener("change",e=>{const k=e.target.dataset.c;if(!k)return;S[k]=e.target.checked;save();setTimeout(render,250)});
+
+/* ===== teleprompter ===== */
+let T=null,ti=0,size=1,t0=0,clk=null;
+function openTP(k){
+ if(k.startsWith("dia-")){const d=DIAS[k.slice(4)];T={nm:"Dia "+d.n+" · "+d.tema,b:[["Gancho","Gancho",0,d.gancho,"Grave à noite e cole no início"],["Manhã","05:50",0,"Bom dia. São *5:50*. Meta de hoje: *[1 frase]*.","Rosto, água, café"],["Treino","Treino",0,"Treino de hoje: *[grupo muscular]* + cardio.","Clipes rápidos"],["Negócios","Negócios",0,d.neg,"Sem caso, cliente ou valor"],["Quântica","Quântica",0,d.q,"Papel + tela"],["Rua","Rua",0,d.rua+" "+d.net,"Peça autorização antes de gravar alguém"],["Reflexão","Reflexão",0,d.ref+" *Placar:* [h] de estudo · [treino] · [mousses] · [lucro] · [pessoa nova].","Webcam, 22:15"]]}}
+ else T=V[k];
+ ti=0;$("tpname").textContent=T.nm;$("tpf").innerHTML=T.b.map(()=>"<i></i>").join("");
+ $("tp").classList.add("on");document.body.style.overflow="hidden";t0=Date.now();clearInterval(clk);
+ clk=setInterval(()=>{const s=Math.floor((Date.now()-t0)/1000);$("tpc").textContent=String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0")},500);
+ showTP();
+}
+function showTP(){const b=T.b[ti];$("tpl").textContent=(b[0]||"")+" · "+b[1]+"  ("+(ti+1)+"/"+T.b.length+")";const tx=$("tpt");tx.innerHTML=hl(b[3]);tx.style.fontSize="";tx.style.fontSize=(parseFloat(getComputedStyle(tx).fontSize)*size)+"px";tx.style.animation="none";tx.offsetHeight;tx.style.animation="";
+ $("tpa").textContent=b[4]?"🎥 "+b[4]:"";[...$("tpf").children].forEach((x,i)=>x.classList.toggle("d",i<=ti));$("tpn").textContent=ti===T.b.length-1?"Finalizar ✓":"Próximo →"}
+const closeTP=()=>{$("tp").classList.remove("on");document.body.style.overflow="";clearInterval(clk)};
+$("tpn").onclick=()=>{if(ti<T.b.length-1){ti++;showTP()}else{closeTP();toast("Gravação concluída. Marque no checklist.")}};
+$("tpp").onclick=()=>{if(ti>0){ti--;showTP()}};
+$("tpx").onclick=closeTP;
+$("tpz").onclick=()=>{size=Math.max(.6,size-.15);showTP()};$("tpZ").onclick=()=>{size=Math.min(1.8,size+.15);showTP()};
+addEventListener("keydown",e=>{if(!$("tp").classList.contains("on"))return;if(e.key==="ArrowRight"||e.key===" "){e.preventDefault();$("tpn").click()}if(e.key==="ArrowLeft")$("tpp").click();if(e.key==="Escape")closeTP()});
+
+/* contadores na barra */
+$("dn-shorts").textContent="3";$("dn-dia").textContent="3 dias";
+render();
+}
+</script>
+</body>
+</html>

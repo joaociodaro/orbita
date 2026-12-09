@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<script>
+/* ponte: dentro da Central, salva na conta através da página principal */
+if(!window.claude&&window.parent!==window){(function(){const P=new Map;let n=0;
+addEventListener("message",e=>{const m=e.data;if(m&&m.hubR&&P.has(m.id)){P.get(m.id)(m);P.delete(m.id)}});
+const ask=(op,a)=>new Promise(r=>{const id=++n;P.set(id,r);parent.postMessage(Object.assign({hub:1,id,op},a||{}),"*");setTimeout(()=>{if(P.has(id)){P.delete(id);r({err:"timeout"})}},15000)});
+const user={id:()=>ask("uid").then(m=>{if(m.err)throw new Error(m.err);return m.v})};
+const db={collection:c=>({doc:k=>{const path=c+"/"+k;return{
+ get:()=>ask("get",{path}).then(m=>{if(m.err)throw new Error(m.err);return{exists:!!m.exists,metadata:{fromCache:!!m.fromCache},data:()=>m.data}}),
+ set:d=>ask("set",{path,data:d}).then(m=>{if(m.err)throw new Error(m.err)})}}})};
+window.claude={use:async name=>{const m=await ask("ok");if(!m.v)return null;return name==="db"?db:name==="user"?user:null}};})()}
+</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Computação Quântica do Zero</title>
+<meta name="claude:search" content="Plataforma pessoal de estudos de computação quântica: mapa da trilha com estações por módulo, progresso, próxima aula, grade de 112 dias, agenda da semana, anotações por aula, glossário e um laboratório interativo de qubit com medições. Visual limpo em verde, branco e preto, com animações suaves. Parecida com uma área de membros de curso online ou um caderno de estudos interativo.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday e didático: um caderno de laboratório limpo, que mostra onde você está e o próximo passo
+   IDEA mapa de linha de metrô: cada módulo é uma estação, um marcador verde anda até a estação atual
+   PICTURE a linha da trilha com 7 estações e o marcador animado; no Laboratório, um qubit que gira e é medido
+   COLOUR branco, preto #0b0b0b, verde floresta #0b6b3a, verde vivo #19c37d, menta #e7f6ee (paleta fixa pedida pelo usuário)
+   TYPE Space Grotesk 600/700 para títulos e números, Inter para texto
+   LAYOUT laptop: título curto e o mapa em faixa larga, depois próxima aula | grade de dias; celular empilha */
+:root{color-scheme:light;--bg:#fff;--ink:#0b0b0b;--ink2:#2a2d2b;--mute:#5b625e;--g:#0b6b3a;--g2:#19c37d;--mint:#e7f6ee;--mint2:#cdeedb;--line:#e3e8e5}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.num{font-family:"Space Grotesk",Inter,sans-serif;letter-spacing:-.02em;line-height:1.05;margin:0}
+a{color:inherit}button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--g2);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px)}
+@keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{position:sticky;top:0;z-index:5;background:rgba(255,255,255,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;gap:12px;flex-wrap:wrap;min-height:64px}
+.brand{display:flex;align-items:center;gap:10px;font:700 18px "Space Grotesk";margin-right:auto}
+.brand svg{width:28px;height:28px}
+nav{display:flex;gap:2px;flex-wrap:wrap}
+nav a{text-decoration:none;padding:0 14px;min-height:44px;display:flex;align-items:center;border-radius:99px;font-weight:500;font-size:15px;color:var(--mute);transition:background .2s,color .2s}
+nav a:hover{color:var(--ink)}
+nav a[aria-current]{background:var(--ink);color:#fff}
+</style>
+<header class="top"><div class="wrap">
+  <div class="brand"><svg viewBox="0 0 28 28"><circle cx="14" cy="14" r="11" fill="none" stroke="#0b0b0b" stroke-width="2.5"/><line x1="14" y1="14" x2="21" y2="7" stroke="#19c37d" stroke-width="3" stroke-linecap="round"/><circle cx="14" cy="14" r="2.5" fill="#0b0b0b"/></svg>Computação Quântica do Zero</div>
+  <nav><a href="#hoje" data-v="hoje">Hoje</a><a href="#trilha" data-v="trilha">Trilha</a><a href="#lab" data-v="lab">Laboratório</a><a href="#notas" data-v="notas">Anotações</a></nav>
+</div></header>
+
+<style>
+.view{display:none}.view.on{display:block;animation:rise .45s both}
+.intro{padding:32px 0 8px;display:flex;justify-content:space-between;gap:24px;align-items:end;flex-wrap:wrap}
+.intro h1{font-size:clamp(32px,4.4vw,48px);font-weight:700;max-width:18ch}
+.intro h1 span{color:var(--g)}
+.big{display:flex;align-items:baseline;gap:10px}
+.big .num{font-size:clamp(64px,9vw,104px);font-weight:700;letter-spacing:-.04em}
+.big small{font-size:14px;color:var(--mute);max-width:11ch;line-height:1.3}
+.map{margin:20px 0 8px;background:var(--mint);border-radius:22px;padding:28px clamp(16px,3vw,36px) 22px;position:relative;overflow:hidden}
+.line{position:relative;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:0}
+.line::before{content:"";position:absolute;left:calc(100%/14);right:calc(100%/14);top:21px;height:6px;border-radius:3px;background:var(--mint2)}
+.fill{position:absolute;left:calc(100%/14);top:21px;height:6px;border-radius:3px;background:var(--g);width:0;transition:width 1.2s cubic-bezier(.3,1,.4,1)}
+.st{position:relative;display:grid;justify-items:center;gap:8px;text-align:center;text-decoration:none;padding:0 4px}
+.st i{width:48px;height:48px;border-radius:50%;background:#fff;border:3px solid var(--mint2);display:grid;place-content:center;font:700 16px "Space Grotesk";color:var(--mute);transition:all .4s;position:relative;z-index:1}
+.st.done i{background:var(--g);border-color:var(--g);color:#fff}
+.st.cur i{border-color:var(--ink);color:var(--ink);background:#fff;box-shadow:0 0 0 6px rgba(25,195,125,.25);animation:ping 2s infinite}
+@keyframes ping{50%{box-shadow:0 0 0 12px rgba(25,195,125,0)}}
+.st b{font:600 14px "Space Grotesk";color:var(--ink)}
+.st span{font-size:12.5px;color:var(--mute)}
+.st em{font-style:normal;font-size:12px;font-weight:600;color:var(--g)}
+@media(max-width:760px){.line{grid-template-columns:minmax(0,1fr);gap:14px}.line::before,.fill{display:none}.st{grid-template-columns:48px minmax(0,1fr);justify-items:start;text-align:left;align-items:center;column-gap:14px}.st i{grid-row:span 3}}
+</style>
+<main>
+<section class="view" id="v-hoje"><div class="wrap">
+  <div class="intro">
+    <h1>Você está na estação <span id="curname">Preparação</span></h1>
+    <div class="big"><span class="num" id="pct">0%</span><small id="pcount">da trilha principal concluída</small></div>
+  </div>
+  <div class="map"><div class="line" id="line"><div class="fill" id="fill"></div></div></div>
+
+<style>
+.duo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;margin-top:20px}
+.card{border:1px solid var(--line);border-radius:20px;padding:24px;background:#fff}
+.card h2{font-size:22px;font-weight:600;margin-bottom:6px}
+.lbl{font-size:13px;color:var(--mute);font-weight:500}
+.nx h3{font-size:clamp(24px,2.6vw,30px);font-weight:700;margin:8px 0 10px}
+.why{background:var(--mint);border-radius:14px;padding:14px 16px;font-size:15px;color:var(--ink2);margin:14px 0}
+.why b{color:var(--g)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 20px;border-radius:99px;border:0;background:var(--ink);color:#fff;font-weight:600;text-decoration:none;font-size:15px;transition:transform .15s,background .2s}
+.btn:hover{transform:translateY(-1px)}
+.btn.g{background:var(--g)}
+.btn.ghost{background:#fff;color:var(--ink);border:1.5px solid var(--ink)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.stats{display:flex;gap:28px;flex-wrap:wrap;margin:12px 0 16px}
+.stats div{display:grid}.stats .num{font-size:36px;font-weight:700}.stats span{font-size:13px;color:var(--mute)}
+.grid{display:grid;grid-template-columns:repeat(16,minmax(0,1fr));grid-auto-flow:column;grid-template-rows:repeat(7,auto);gap:4px}
+.grid i{aspect-ratio:1;border-radius:4px;background:#f1f4f2;transition:background .3s,transform .3s}
+.grid i.on{background:var(--g2)}
+.grid i.today{outline:2px solid var(--ink);outline-offset:1px}
+.grid i.pop{animation:pop .5s}
+@keyframes pop{50%{transform:scale(1.6)}}
+@media(max-width:860px){.duo{grid-template-columns:minmax(0,1fr)}}
+</style>
+  <div class="duo">
+    <div class="card nx">
+      <div class="lbl" id="nmod">Próxima aula</div>
+      <h3 id="ntitle">—</h3>
+      <div class="why" id="nwhy"></div>
+      <div class="row"><a class="btn g" id="nopen" href="#trilha">Abrir aula</a><button class="btn ghost" id="nnote">Anotar</button><button class="btn ghost" id="ndone">Marcar como feita</button></div>
+    </div>
+    <div class="card">
+      <div class="row" style="justify-content:space-between"><h2>112 dias de estudo</h2><button class="btn" id="mark">Estudei hoje</button></div>
+      <div class="stats"><div><b class="num" id="sdays">0</b><span>dias estudados</span></div><div><b class="num" id="sstreak">0</b><span>dias seguidos</span></div><div><b class="num" id="sweek">1</b><span>semana de 16</span></div></div>
+      <div class="grid" id="grid" aria-label="Grade de dias de estudo"></div>
+    </div>
+  </div>
+
+<style>
+.agenda{padding:44px 0 64px}
+.agenda h2{font-size:30px;font-weight:700}
+.agenda>p{color:var(--mute);margin:6px 0 18px}
+.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px}
+.day{border:1px solid var(--line);border-radius:16px;padding:14px;display:grid;gap:8px;align-content:start;animation:rise .4s both}
+.day .d{font:700 22px "Space Grotesk"}.day .d span{display:block;font:500 12px Inter;color:var(--mute);margin-top:2px}
+.chk{display:flex;gap:10px;align-items:flex-start;cursor:pointer;font-size:14px;line-height:1.35}
+.chk input{appearance:none;width:20px;height:20px;border:1.5px solid #9aa39e;border-radius:6px;margin:0;flex:none;display:grid;place-content:center;cursor:pointer;transition:background .2s,border-color .2s}
+.chk input:checked{background:var(--g);border-color:var(--g)}
+.chk input:checked::after{content:"";width:9px;height:5px;border-left:2px solid #fff;border-bottom:2px solid #fff;transform:rotate(-45deg) translate(1px,-1px)}
+.chk input:checked+span{color:var(--mute);text-decoration:line-through}
+@media(max-width:1000px){.days{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}}
+</style>
+  <div class="agenda">
+    <h2>Semana 1</h2>
+    <p>Vetores, matrizes e o capítulo 1 do Bernhardt. Cerca de 1 hora por dia, às 20:45.</p>
+    <div class="days" id="agenda"></div>
+  </div>
+</div></section>
+
+<style>
+.trilha{padding:32px 0 64px}
+.trilha>h1{font-size:clamp(32px,4vw,44px);font-weight:700}
+.trilha>p{color:var(--mute);margin:8px 0 24px;max-width:60ch}
+.mod{display:grid;grid-template-columns:64px minmax(0,1fr);gap:20px;padding:26px 0;border-top:1px solid var(--line)}
+.mnum{width:56px;height:56px;border-radius:50%;display:grid;place-content:center;font:700 20px "Space Grotesk";background:var(--mint);color:var(--g)}
+.mod.full .mnum{background:var(--g);color:#fff}
+.mhead{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:end}
+.mhead h2{font-size:24px;font-weight:600}
+.mhead p{margin:4px 0 0;color:var(--mute);font-size:15px;max-width:62ch}
+.mp{display:grid;gap:6px;font-size:13px;color:var(--mute);min-width:160px}
+.bar{height:6px;background:var(--mint2);border-radius:3px;overflow:hidden}
+.bar b{display:block;height:100%;background:var(--g);transition:width .6s}
+.learn{font-size:14px;color:var(--ink2);margin:10px 0 4px}
+.learn b{color:var(--g)}
+.les{border:1px solid var(--line);border-radius:14px;margin-top:8px;transition:border-color .2s}
+.les:hover{border-color:#b9c6bf}
+.lrow{display:flex;gap:12px;align-items:center;padding:10px 14px;flex-wrap:wrap}
+.lrow .chk{flex:1 1 260px;align-items:center;font-size:15px}
+.acts{display:flex;gap:6px}
+.sm{min-height:40px;padding:0 14px;border-radius:99px;border:1px solid var(--line);background:#fff;font-size:14px;font-weight:500;text-decoration:none;display:inline-flex;align-items:center;transition:border-color .2s}
+.sm:hover{border-color:var(--ink)}
+.sm.has{border-color:var(--g);color:var(--g)}
+.note{display:grid;grid-template-rows:0fr;transition:grid-template-rows .35s}
+.les.open .note{grid-template-rows:1fr}
+.note>div{overflow:hidden;padding:0 14px}
+.les.open .note>div{padding-bottom:14px}
+textarea{width:100%;min-height:130px;font:16px/1.5 Inter;color:var(--ink);background:#fafcfb;border:1px solid var(--line);border-radius:12px;padding:12px;resize:vertical}
+.tpl{font-size:13px;color:var(--mute);margin:0 0 8px}
+.saved{font-size:13px;color:var(--g);min-height:18px;margin-top:4px}
+@media(max-width:600px){.mod{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="view" id="v-trilha"><div class="wrap trilha">
+  <h1>A trilha completa</h1>
+  <p>Sete estações, da matemática até um projeto rodando num computador quântico real. Marque cada aula e anote enquanto estuda.</p>
+  <div id="mods"></div>
+</div></section>
+
+<style>
+.lab{padding:32px 0 64px}
+.lab h1{font-size:clamp(32px,4vw,44px);font-weight:700}
+.lab>p{color:var(--mute);margin:8px 0 22px;max-width:64ch}
+.labg{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:20px}
+.qfig{background:var(--mint);border-radius:22px;position:relative;min-height:380px}
+.qfig svg{position:absolute;inset:0;width:100%;height:100%}
+.ctl{display:grid;gap:16px;align-content:start}
+.ctl label{font-weight:600;font-size:15px;display:flex;justify-content:space-between}
+input[type=range]{width:100%;accent-color:var(--g);height:28px}
+.probs{display:grid;gap:10px}
+.pr{display:grid;grid-template-columns:58px minmax(0,1fr) 58px;gap:10px;align-items:center;font-variant-numeric:tabular-nums}
+.pr .k{font:700 18px "Space Grotesk"}
+.pr .t{height:14px;background:#eef2ef;border-radius:7px;overflow:hidden}
+.pr .t b{display:block;height:100%;background:var(--ink);border-radius:7px;transition:width .3s}
+.pr.one .t b{background:var(--g2)}
+.pr .v{text-align:right;font-weight:600}
+.res{font:700 clamp(40px,6vw,64px) "Space Grotesk";min-height:1.1em}
+.res.flash{animation:pop .5s}
+.explain{background:#fafcfb;border:1px solid var(--line);border-radius:14px;padding:14px 16px;font-size:15px;color:var(--ink2)}
+.gl{margin-top:44px}
+.gl h2{font-size:28px;font-weight:700;margin-bottom:12px}
+.terms{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.term{border:1px solid var(--line);border-radius:16px;padding:16px}
+.term b{font:600 17px "Space Grotesk";display:block;margin-bottom:4px}
+.term p{margin:0;font-size:14.5px;color:var(--ink2)}
+.term span{font-size:12px;color:var(--g);font-weight:600}
+@media(max-width:860px){.labg{grid-template-columns:minmax(0,1fr)}.qfig{min-height:320px}}
+</style>
+<section class="view" id="v-lab"><div class="wrap lab">
+  <h1>Laboratório do qubit</h1>
+  <p>Mexa no ângulo e veja o estado do qubit como uma seta. A seta para cima é o 0 e para baixo é o 1. Medir sempre dá 0 ou 1, com a chance dada pela inclinação da seta.</p>
+  <div class="labg">
+    <div class="qfig" id="qfig"><svg id="qsvg" aria-label="Qubit como seta num círculo"></svg></div>
+    <div class="ctl">
+      <div><label for="theta">Ângulo da seta <span id="tval">60°</span></label><input type="range" id="theta" min="0" max="180" value="60"></div>
+      <div class="row"><button class="sm" data-p="0">|0⟩</button><button class="sm" data-p="90">Superposição igual (H)</button><button class="sm" data-p="180">|1⟩</button></div>
+      <div class="probs"><div class="pr"><span class="k">0</span><div class="t"><b id="p0b"></b></div><span class="v" id="p0">75%</span></div><div class="pr one"><span class="k">1</span><div class="t"><b id="p1b"></b></div><span class="v" id="p1">25%</span></div></div>
+      <div class="row"><button class="btn g" id="measure">Medir</button><button class="btn ghost" id="m100">Medir 100 vezes</button><span class="res" id="res"></span></div>
+      <div class="probs" id="counts"></div>
+      <div class="explain" id="explain"></div>
+    </div>
+  </div>
+  <div class="gl"><h2>Glossário</h2><div class="terms" id="terms"></div></div>
+</div></section>
+
+<style>
+.notas{padding:32px 0 64px}
+.notas h1{font-size:clamp(32px,4vw,44px);font-weight:700}
+.notas>p{color:var(--mute);margin:8px 0 18px;max-width:62ch}
+.nitem{border-top:1px solid var(--line);padding:18px 0;animation:rise .4s both}
+.nitem h3{font-size:19px;font-weight:600}
+.nitem .m{font-size:13px;color:var(--g);margin:4px 0 8px;font-weight:500}
+.nitem div{white-space:pre-wrap}
+.empty{border:1.5px dashed var(--line);border-radius:16px;padding:32px;color:var(--mute);text-align:center}
+</style>
+<section class="view" id="v-notas"><div class="wrap notas">
+  <h1>Suas anotações</h1>
+  <p>Tudo o que você escreveu, em ordem de trilha. Copie e cole no chat para o check-in com o Claude.</p>
+  <div class="row" style="margin-bottom:14px"><button class="btn" id="copy">Copiar todas</button><span class="lbl" id="copied"></span></div>
+  <div id="nlist"></div>
+</div></section>
+</main>
+
+<script>
+{
+const YT3B="https://www.youtube.com/playlist?list=PLZHQObOWTQDPD3MizzM2xVFitgF8hE_ab";
+const YTW="https://www.youtube.com/playlist?list=PLOFEBzvs-VvqKKMXX4vbi4EB1uaErFMSO";
+const C1="https://quantum.cloud.ibm.com/learning/en/courses/basics-of-quantum-information";
+const C2="https://quantum.cloud.ibm.com/learning/en/courses/fundamentals-of-quantum-algorithms";
+const CAT="https://quantum.cloud.ibm.com/learning/courses";
+const MODS=[
+ {id:"m0",s:"Preparação",w:"Semana 1",t:"Preparação",d:"Contas, ferramentas e o mapa do curso.",why:"Deixar tudo pronto evita travar no meio de uma aula por causa de instalação ou conta.",l:[
+  ["m0a","Criar conta gratuita na IBM Quantum",CAT],["m0b","Visão geral do curso do Watrous","https://www.youtube.com/watch?v=0Av89fZenSY"],["m0c","Instalar Python 3",""],["m0d","Conseguir o livro do Bernhardt",""]]},
+ {id:"m1",s:"Álgebra linear",w:"Semanas 1–3",t:"Álgebra linear com 3Blue1Brown",d:"Vetores, matrizes e mudança de base, com animações.",why:"Um qubit é um vetor e uma porta quântica é uma matriz. Sem isso, nada do resto faz sentido.",l:[
+  ["m1a","Cap. 1 — Vectors, what even are they?",YT3B],["m1b","Cap. 2 — Linear combinations, span, and basis vectors",YT3B],["m1c","Cap. 3 — Linear transformations and matrices",YT3B],["m1d","Cap. 4 — Matrix multiplication as composition",YT3B],["m1e","Cap. 6 — The determinant",YT3B],["m1f","Cap. 7 — Inverse matrices, column space and null space",YT3B],["m1g","Cap. 9 — Dot products and duality",YT3B],["m1h","Cap. 13 — Change of basis",YT3B],["m1i","Cap. 14 — Eigenvectors and eigenvalues",YT3B]]},
+ {id:"m2",s:"Bernhardt",w:"Semanas 1–8",t:"Leitura do Bernhardt",d:"Quantum Computing for Everyone, um capítulo por semana.",why:"O livro dá a intuição física (spin, emaranhamento) que os vídeos assumem que você já tem.",l:[
+  ["m2a","Cap. 1 — Spin",""],["m2b","Cap. 2 — Linear Algebra",""],["m2c","Cap. 3 — Spin and Qubits",""],["m2d","Cap. 4 — Entanglement",""],["m2e","Cap. 5 — Bell's Inequality",""],["m2f","Cap. 6 — Classical Logic, Gates, and Circuits",""],["m2g","Cap. 7 — Quantum Gates and Circuits",""],["m2h","Cap. 8 — Quantum Algorithms",""],["m2i","Cap. 9 — Impact of Quantum Computing",""]]},
+ {id:"m3",s:"Informação quântica",w:"Semanas 4–8",t:"Basics of Quantum Information",d:"Curso 1 do John Watrous na IBM: estados, medições, circuitos e emaranhamento.",why:"É o núcleo do curso: aqui você aprende a linguagem que todo algoritmo quântico usa.",l:[
+  ["m3a","Lição 1 — Single systems","https://youtu.be/3-c4xJa7Flk"],["m3b","Lição 2 — Multiple systems",C1],["m3c","Lição 3 — Quantum circuits",C1],["m3d","Lição 4 — Entanglement in action",C1],["m3e","Prova do badge da IBM (opcional)",C1]]},
+ {id:"m4",s:"Algoritmos",w:"Semanas 9–12",t:"Fundamentals of Quantum Algorithms",d:"Curso 2 do Watrous: Deutsch-Jozsa, Shor e Grover.",why:"Mostra onde o computador quântico ganha do clássico, inclusive o algoritmo que ameaça a criptografia atual.",l:[
+  ["m4a","Lição 5 — Quantum query algorithms",C2],["m4b","Lição 6 — Quantum algorithmic foundations",C2],["m4c","Lição 7 — Phase estimation and factoring",C2],["m4d","Lição 8 — Grover's algorithm",C2],["m4e","Rodar o Grover no simulador do Qiskit",""]]},
+ {id:"m5",s:"Prática",w:"Semanas 13–16",t:"Prática e projeto final",d:"Circuitos em máquina real da IBM e um projeto seu.",why:"É a prova do que você aprendeu e o material mais forte para o lançamento do curso.",l:[
+  ["m5a","Quantum Computing in Practice (IBM)",CAT],["m5b","Primeiro job numa máquina real",""],["m5c","Escolher o projeto final com o Claude",""],["m5d","Entregar o projeto final",""]]},
+ {id:"m6",s:"Avançado",w:"Opcional",t:"Avançado (opcional)",d:"Cursos 3 e 4 do Watrous, nível de mestrado.",why:"Só se quiser ir além: matrizes de densidade e correção de erros.",l:[
+  ["m6a","Curso 3 — General Formulation of Quantum Information",YTW],["m6b","Curso 4 — Foundations of Quantum Error Correction",YTW]]}
+];
+const WEEK=[["Seg","Dia 1",["Conta IBM e visão geral do Watrous","Montar o canal","Gravar o vídeo 0"]],["Ter","Dia 2",["3Blue1Brown cap. 1 + anotações","Gravar o Short 1","Publicar o vídeo 0"]],["Qua","Dia 3",["3Blue1Brown cap. 2 + anotações","Publicar o Short 1"]],["Qui","Dia 4",["3Blue1Brown cap. 3 + anotações","Gravar o Short 2"]],["Sex","Dia 5",["Bernhardt cap. 1 (Spin)","Gravar o Short 3","Publicar o Short 2"]],["Sáb","Dia 6",["Revisão + quiz com o Claude","Editar o vídeo longo","Publicar o Short 3"]],["Dom","Dia 7",["Folga","Publicar o vídeo da Semana 1"]]];
+const TERMS=[["Qubit","A unidade de informação quântica. Antes de medir, pode estar numa combinação de 0 e 1.","Módulo 3"],["Vetor","Uma seta, ou uma lista de números. É como se escreve o estado de um qubit.","Módulo 1"],["Matriz","Uma tabela de números que transforma vetores. Toda porta quântica é uma matriz.","Módulo 1"],["Superposição","Estado que é uma combinação de |0⟩ e |1⟩. Ao medir, sai 0 ou 1 com certas chances.","Módulo 3"],["Medição","Ler o qubit. O resultado é sempre 0 ou 1, e a medição muda o estado.","Módulo 3"],["Porta X","O NOT quântico: troca |0⟩ por |1⟩. Matriz [0 1; 1 0].","Módulo 1"],["Porta H (Hadamard)","Leva |0⟩ para uma superposição com 50% de chance de cada resultado.","Módulo 3"],["Emaranhamento","Correlação entre qubits que não dá para explicar tratando cada um separado.","Módulo 2"],["Spin","Propriedade de partículas que, medida, dá só dois valores. Por isso serve de qubit.","Módulo 2"],["Algoritmo de Grover","Busca numa lista sem ordem com cerca de √N consultas, contra N no clássico.","Módulo 4"],["Algoritmo de Shor","Fatora números grandes de forma eficiente, o que ameaça a criptografia RSA.","Módulo 4"],["Qiskit","Biblioteca em Python da IBM para montar e rodar circuitos quânticos.","Módulo 3"]];
+const KEY="cqz-v1";
+let S={done:{},notes:{},stamp:{},days:[],week:{}};
+try{const raw=localStorage.getItem(KEY);if(raw)S=Object.assign(S,JSON.parse(raw))}catch(e){}
+let cdb=null,cme=null,cT=null,loaded=false;
+const cref=()=>cdb&&cme?cdb.collection("data/users/"+cme).doc("cqz"):null;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
+  clearTimeout(cT);cT=setTimeout(()=>{const r=cref();if(r&&loaded)r.set({s:JSON.stringify(S)}).catch(()=>{})},700)};
+(async()=>{try{const [d,u]=await Promise.all([claude.use("db"),claude.use("user")]);if(!d||!u)return;cdb=d;cme=await u.id();
+  const snap=await cref().get();
+  if(snap.exists&&!snap.metadata.fromCache){try{const R=JSON.parse(snap.data().s);
+    const m=(a,b)=>Object.assign({},a,b);
+    S.done=m(S.done,R.done||{});S.week=m(S.week,R.week||{});S.stamp=m(S.stamp,R.stamp||{});
+    S.notes=m(R.notes||{},{});
+    const L=localStorage.getItem(KEY);const LS=L?JSON.parse(L):{notes:{}};
+    for(const k in LS.notes){if(!(R.notes||{})[k]||(LS.stamp&&R.stamp&&String(LS.stamp[k]||"")>String(R.stamp[k]||"")))S.notes[k]=LS.notes[k]}
+    S.days=Array.from(new Set((S.days||[]).concat(R.days||[])));
+  }catch(e){}}
+  loaded=true;save();try{show()}catch(e){}
+}catch(e){}})();
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const $=id=>document.getElementById(id);
+const ymd=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const parse=s=>{const [y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d)};
+const ALL=MODS.flatMap(m=>m.l.map(l=>({id:l[0],t:l[1],u:l[2],m})));
+const core=ALL.filter(x=>x.m.id!=="m6");
+const modDone=m=>m.l.every(l=>S.done[l[0]]);
+
+function renderHoje(){
+  const n=core.filter(x=>S.done[x.id]).length,p=Math.round(n/core.length*100);
+  $("pct").textContent=p+"%";$("pcount").textContent=n+" de "+core.length+" aulas da trilha principal";
+  const cur=MODS.findIndex(m=>!modDone(m)),ci=cur<0?MODS.length-1:cur;
+  $("curname").textContent=MODS[ci].s;
+  $("line").innerHTML='<div class="fill" id="fill"></div>'+MODS.map((m,i)=>{const dn=m.l.filter(l=>S.done[l[0]]).length;
+    return '<a class="st '+(modDone(m)?"done":i===ci?"cur":"")+'" href="#trilha" data-goto="'+m.id+'"><i>'+(modDone(m)?"✓":i)+'</i><b>'+esc(m.s)+'</b><span>'+m.w+'</span><em>'+dn+"/"+m.l.length+'</em></a>'}).join("");
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{const f=$("fill");if(f)f.style.width="calc((100% - 100%/7) * "+(ci/(MODS.length-1))+")"}));
+  const nx=core.find(x=>!S.done[x.id]);
+  if(nx){$("nmod").textContent="Próxima aula · "+nx.m.t;$("ntitle").textContent=nx.t;$("nwhy").innerHTML="<b>Por que importa:</b> "+esc(nx.m.why);
+    const o=$("nopen");if(nx.u){o.href=nx.u;o.target="_blank";o.rel="noopener";o.textContent="Abrir aula"}else{o.href="#trilha";o.removeAttribute("target");o.textContent="Ver na trilha"}
+    $("ndone").dataset.id=nx.id;$("nnote").dataset.id=nx.id;$("ndone").hidden=false;$("nnote").hidden=false}
+  else{$("nmod").textContent="Trilha concluída";$("ntitle").textContent="Hora do projeto e do lançamento.";$("nwhy").textContent="Revise as anotações e transforme cada uma em aula do seu curso.";$("ndone").hidden=true;$("nnote").hidden=true}
+  renderGrid();
+  $("agenda").innerHTML=WEEK.map((w,i)=>'<div class="day" style="animation-delay:'+i*.04+'s"><div class="d">'+w[1]+'<span>'+w[0]+'</span></div>'+w[2].map((t,j)=>{const k="w1-"+i+"-"+j;return '<label class="chk"><input type="checkbox" data-w="'+k+'"'+(S.week[k]?" checked":"")+'><span>'+esc(t)+'</span></label>'}).join("")+'</div>').join("");
+}
+function renderGrid(popKey){
+  const today=ymd(new Date()),days=[...new Set(S.days)].sort(),start=days.length?parse(days[0]):new Date(),set=new Set(days);let cells="";
+  for(let i=0;i<112;i++){const d=new Date(start.getFullYear(),start.getMonth(),start.getDate()+i),k=ymd(d);
+    cells+='<i class="'+(set.has(k)?"on ":"")+(k===today?"today ":"")+(k===popKey?"pop":"")+'" title="Dia '+(i+1)+" · "+d.toLocaleDateString("pt-BR")+'"></i>'}
+  $("grid").innerHTML=cells;$("sdays").textContent=set.size;
+  let st=0,c=new Date();if(!set.has(ymd(c)))c.setDate(c.getDate()-1);while(set.has(ymd(c))){st++;c.setDate(c.getDate()-1)}
+  $("sstreak").textContent=st;
+  const t0=new Date();t0.setHours(0,0,0,0);$("sweek").textContent=Math.min(16,Math.max(1,Math.floor((t0-start)/6048e5)+1));
+  const m=$("mark");if(set.has(today)){m.textContent="Hoje registrado ✓";m.className="btn g"}else{m.textContent="Estudei hoje";m.className="btn"}
+}
+function renderTrilha(){
+  $("mods").innerHTML=MODS.map((m,i)=>{const n=m.l.filter(l=>S.done[l[0]]).length,p=Math.round(n/m.l.length*100);
+    return '<section class="mod'+(n===m.l.length?" full":"")+'" id="mod-'+m.id+'"><div class="mnum">'+(n===m.l.length?"✓":i)+'</div><div><div class="mhead"><div><h2>'+esc(m.t)+'</h2><p>'+esc(m.d)+" · "+m.w+'</p></div><div class="mp">'+n+" de "+m.l.length+' aulas<div class="bar"><b style="width:'+p+'%"></b></div></div></div><p class="learn"><b>Por que importa:</b> '+esc(m.why)+'</p>'+
+    m.l.map(l=>{const has=(S.notes[l[0]]||"").trim();return '<div class="les" id="l-'+l[0]+'"><div class="lrow"><label class="chk"><input type="checkbox" data-d="'+l[0]+'"'+(S.done[l[0]]?" checked":"")+'><span>'+esc(l[1])+'</span></label><div class="acts">'+
+      (l[2]?'<a class="sm" href="'+esc(l[2])+'" target="_blank" rel="noopener">Abrir</a>':"")+'<button class="sm'+(has?" has":"")+'" data-n="'+l[0]+'">'+(has?"Ver anotação":"Anotar")+'</button></div></div><div class="note"><div><p class="tpl">Em uma frase: o que a aula ensinou · Conceitos novos · O que não entendi</p><textarea data-t="'+l[0]+'" aria-label="Anotação de '+esc(l[1])+'">'+esc(S.notes[l[0]]||"")+'</textarea><div class="saved" id="s-'+l[0]+'"></div></div></div></div>'}).join("")+'</div></section>'}).join("");
+}
+function renderNotas(){
+  const items=ALL.filter(x=>(S.notes[x.id]||"").trim());
+  $("nlist").innerHTML=items.length?items.map((x,i)=>'<div class="nitem" style="animation-delay:'+i*.04+'s"><h3>'+esc(x.t)+'</h3><p class="m">'+esc(x.m.t)+(S.stamp[x.id]?" · "+esc(S.stamp[x.id]):"")+'</p><div>'+esc(S.notes[x.id])+'</div></div>').join(""):'<div class="empty">Nenhuma anotação ainda. Abra a Trilha, escolha uma aula e toque em "Anotar".</div>';
+}
+
+/* laboratório */
+let th=60,counts=[0,0],anim=null,shown=60;
+function drawQ(){const s=$("qsvg"),W=s.clientWidth,H=s.clientHeight;if(!W)return;const cx=W/2,cy=H/2,r=Math.min(W,H)*.36,a=shown*Math.PI/180;
+  const x=cx+r*Math.sin(a),y=cy-r*Math.cos(a);
+  s.innerHTML='<circle cx="'+cx+'" cy="'+cy+'" r="'+r+'" fill="#fff" stroke="#cdeedb" stroke-width="3"/>'+
+   '<line x1="'+cx+'" y1="'+(cy-r-14)+'" x2="'+cx+'" y2="'+(cy+r+14)+'" stroke="#b9c6bf" stroke-dasharray="4 6"/>'+
+   '<path d="M'+cx+' '+(cy-r*.42)+' A'+r*.42+' '+r*.42+' 0 0 1 '+(cx+r*.42*Math.sin(a))+' '+(cy-r*.42*Math.cos(a))+'" fill="none" stroke="#19c37d" stroke-width="3"/>'+
+   '<line x1="'+cx+'" y1="'+cy+'" x2="'+x+'" y2="'+y+'" stroke="#0b0b0b" stroke-width="6" stroke-linecap="round"/>'+
+   '<circle cx="'+x+'" cy="'+y+'" r="11" fill="#19c37d" stroke="#0b0b0b" stroke-width="3"/><circle cx="'+cx+'" cy="'+cy+'" r="6" fill="#0b0b0b"/>'+
+   '<text x="'+cx+'" y="'+(cy-r-22)+'" text-anchor="middle" font-family="Space Grotesk" font-weight="700" font-size="20" fill="#0b0b0b">|0⟩</text>'+
+   '<text x="'+cx+'" y="'+(cy+r+36)+'" text-anchor="middle" font-family="Space Grotesk" font-weight="700" font-size="20" fill="#0b0b0b">|1⟩</text>'+
+   '<text x="'+(cx+r*.5*Math.sin(a/2)+10)+'" y="'+(cy-r*.5*Math.cos(a/2))+'" font-family="Inter" font-size="14" fill="#0b6b3a">θ = '+Math.round(shown)+'°</text>'}
+const qro=new ResizeObserver(drawQ);qro.observe($("qfig"));
+function setTheta(v,animate){th=v;$("theta").value=v;$("tval").textContent=v+"°";
+  const p0=Math.cos(v*Math.PI/360)**2,p1=1-p0;$("p0").textContent=Math.round(p0*100)+"%";$("p1").textContent=Math.round(p1*100)+"%";$("p0b").style.width=p0*100+"%";$("p1b").style.width=p1*100+"%";
+  const c0=Math.cos(v*Math.PI/360),c1=Math.sin(v*Math.PI/360);
+  $("explain").innerHTML="Estado: <b>"+c0.toFixed(2)+"</b>·|0⟩ + <b>"+c1.toFixed(2)+"</b>·|1⟩. A chance de cada resultado é o quadrado do número na frente: "+(c0*c0).toFixed(2)+" e "+(c1*c1).toFixed(2)+". Os dois sempre somam 1."+(v===90?" Esse é o estado que a porta H cria a partir do |0⟩.":"");
+  counts=[0,0];renderCounts();$("res").textContent="";
+  cancelAnimationFrame(anim);if(!animate){shown=v;drawQ();return}const from=shown,t0=performance.now();
+  const step=t=>{const k=Math.min(1,(t-t0)/500),e=1-(1-k)**3;shown=from+(v-from)*e;drawQ();if(k<1)anim=requestAnimationFrame(step)};anim=requestAnimationFrame(step)}
+function renderCounts(){const tot=counts[0]+counts[1];$("counts").innerHTML=tot?[0,1].map(k=>'<div class="pr'+(k?" one":"")+'"><span class="k">'+k+'</span><div class="t"><b style="width:'+(counts[k]/tot*100)+'%"></b></div><span class="v">'+counts[k]+'</span></div>').join("")+'<div class="lbl">'+tot+' medições. Repare como a contagem se aproxima das chances acima.</div>':""}
+function measure(n){const p0=Math.cos(th*Math.PI/360)**2;let last=0;for(let i=0;i<n;i++){last=Math.random()<p0?0:1;counts[last]++}
+  const r=$("res");r.textContent="→ "+last;r.classList.remove("flash");void r.offsetWidth;r.classList.add("flash");renderCounts()}
+$("terms").innerHTML=TERMS.map(t=>'<div class="term"><b>'+esc(t[0])+'</b><p>'+esc(t[1])+'</p><span>'+t[2]+'</span></div>').join("");
+
+/* navegação e eventos */
+function show(){let v=location.hash.slice(1);if(!["hoje","trilha","lab","notas"].includes(v))v="hoje";
+  document.querySelectorAll(".view").forEach(s=>s.classList.toggle("on",s.id==="v-"+v));
+  document.querySelectorAll("nav a").forEach(a=>{if(a.dataset.v===v)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
+  if(v==="hoje")renderHoje();if(v==="trilha")renderTrilha();if(v==="notas")renderNotas();if(v==="lab")setTimeout(drawQ,30);window.scrollTo(0,0)}
+document.addEventListener("change",e=>{const t=e.target;if(t.dataset.d){S.done[t.dataset.d]=t.checked;save();renderTrilha()}if(t.dataset.w){S.week[t.dataset.w]=t.checked;save()}});
+let timer;
+document.addEventListener("input",e=>{const t=e.target;if(t.id==="theta"){setTheta(+t.value,false);return}if(!t.dataset.t)return;const id=t.dataset.t;
+  S.notes[id]=t.value;S.stamp[id]=new Date().toLocaleString("pt-BR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"});
+  clearTimeout(timer);timer=setTimeout(()=>{save();const s=$("s-"+id);if(s)s.textContent="Salvo na sua conta · "+S.stamp[id]},400)});
+function openNote(id){const box=$("l-"+id);if(!box)return;box.classList.add("open");box.scrollIntoView({behavior:"smooth",block:"center"});setTimeout(()=>box.querySelector("textarea").focus(),350)}
+document.addEventListener("click",e=>{const g=e.target.closest("[data-goto]");if(g){e.preventDefault();location.hash="trilha";setTimeout(()=>$("mod-"+g.dataset.goto)?.scrollIntoView({behavior:"smooth"}),60);return}
+  const b=e.target.closest("button");if(!b)return;
+  if(b.dataset.n){$("l-"+b.dataset.n).classList.toggle("open");const box=$("l-"+b.dataset.n);if(box.classList.contains("open"))setTimeout(()=>box.querySelector("textarea").focus(),300)}
+  if(b.dataset.p!==undefined)setTheta(+b.dataset.p,true);
+  if(b.id==="measure")measure(1);if(b.id==="m100")measure(100);
+  if(b.id==="ndone"){S.done[b.dataset.id]=true;save();renderHoje()}
+  if(b.id==="nnote"){const id=b.dataset.id;location.hash="trilha";setTimeout(()=>openNote(id),80)}
+  if(b.id==="mark"){const k=ymd(new Date());const had=S.days.includes(k);S.days=had?S.days.filter(d=>d!==k):S.days.concat(k);save();renderGrid(had?null:k)}
+  if(b.id==="copy"){const txt=ALL.filter(x=>(S.notes[x.id]||"").trim()).map(x=>"## "+x.t+"\n"+S.notes[x.id].trim()).join("\n\n")||"(sem anotações)";
+    navigator.clipboard.writeText(txt).then(()=>{$("copied").textContent="Copiado. Cole no chat."}).catch(()=>{$("copied").textContent="Não deu para copiar aqui; selecione o texto abaixo."})}});
+window.addEventListener("hashchange",show);
+setTheta(60,false);show();
+}
+</script>
+</body>
+</html>

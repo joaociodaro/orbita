@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A Jornada — Computação Quântica em público</title>
+<!--
+VOICE: direto, segunda pessoa, frases curtas.
+IDEA: o plano inteiro do curso e da Semana 1 em telas que se leem em segundos.
+PICTURE: um qubit (seta girando num círculo) abre; linhas e barras crescem ao rolar.
+COLOUR: branco base, preto texto, vermelho #d7191f só para ação e destaque.
+TYPE: system-ui pesado nos títulos, mono para horários e números.
+LAYOUT: seções em coluna única de 1040px, grades simples, muito respiro.
+-->
+<style>
+:root{--r:#d7191f;--rd:#a50f14;--k:#0b0b0b;--g:#6b6b6b;--l:#ececec;--w:#fff;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--k);background:var(--w);line-height:1.45;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+.wrap{max-width:1040px;margin:0 auto;padding:0 24px}
+nav{position:sticky;top:0;z-index:10;background:rgba(255,255,255,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--l)}
+nav .wrap{display:flex;align-items:center;gap:18px;height:56px;overflow-x:auto}
+.logo{font-weight:800;letter-spacing:-.02em;white-space:nowrap;display:flex;align-items:center;gap:8px}
+.logo i{width:10px;height:10px;border-radius:50%;background:var(--r);display:inline-block}
+nav a{font-size:13px;text-decoration:none;color:var(--g);white-space:nowrap;padding:6px 2px;border-bottom:2px solid transparent;transition:.2s}
+nav a:hover,nav a.on{color:var(--k);border-color:var(--r)}
+section{padding:88px 0;border-bottom:1px solid var(--l)}
+.k{font:600 12px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--r);margin-bottom:14px}
+h1{font-size:clamp(40px,7vw,76px);line-height:1;letter-spacing:-.04em;font-weight:850}
+h2{font-size:clamp(28px,4vw,42px);line-height:1.05;letter-spacing:-.03em;font-weight:800;margin-bottom:12px}
+.sub{color:var(--g);font-size:17px;max-width:560px}
+/* hero */
+.hero{display:grid;grid-template-columns:1.2fr .8fr;gap:40px;align-items:center;padding:96px 0 80px}
+.hero h1 span{color:var(--r)}
+.stats{display:flex;gap:36px;margin-top:36px;flex-wrap:wrap}
+.stat b{display:block;font:800 40px/1 var(--mono);letter-spacing:-.04em}
+.stat small{color:var(--g);font-size:13px}
+.qb{width:100%;max-width:340px;aspect-ratio:1;justify-self:center}
+.qb .arm{transform-origin:150px 150px;animation:spin 9s cubic-bezier(.6,0,.4,1) infinite}
+@keyframes spin{0%,12%{transform:rotate(0)}30%,45%{transform:rotate(90deg)}63%,78%{transform:rotate(180deg)}100%{transform:rotate(360deg)}}
+.qb .pulse{animation:pulse 2.4s ease-in-out infinite;transform-origin:150px 150px}
+@keyframes pulse{50%{opacity:.25;transform:scale(1.06)}}
+/* reveal */
+.rv{opacity:0;transform:translateY(22px);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.7,.2,1)}
+.rv.in{opacity:1;transform:none}
+/* jornada */
+.road{position:relative;margin-top:48px;display:grid;grid-template-columns:repeat(7,1fr);gap:8px}
+.road:before{content:"";position:absolute;left:0;right:0;top:19px;height:3px;background:var(--l)}
+.road .fill{position:absolute;left:0;top:19px;height:3px;background:var(--r);width:0;transition:width 2.2s cubic-bezier(.3,.6,.2,1)}
+.road.in .fill{width:100%}
+.ms{position:relative;text-align:left;padding-right:6px}
+.ms .dot{width:41px;height:41px;border-radius:50%;background:var(--w);border:3px solid var(--k);display:grid;place-items:center;font:700 13px var(--mono);position:relative;z-index:1;transition:.4s}
+.road.in .ms .dot{border-color:var(--r)}
+.ms:last-child .dot{background:var(--r);color:var(--w);border-color:var(--r)}
+.ms p{font-size:13px;margin-top:12px;font-weight:600}
+.ms small{display:block;color:var(--g);font-weight:400;font-size:12px;margin-top:2px}
+/* gantt */
+.gantt{margin-top:44px}
+.gh,.gr{display:grid;grid-template-columns:190px 1fr;align-items:center;gap:16px}
+.gh .wk{display:grid;grid-template-columns:repeat(16,1fr);font:11px var(--mono);color:var(--g)}
+.gh .wk span{text-align:center}
+.gr{padding:12px 0;border-top:1px solid var(--l);cursor:pointer}
+.gr:hover .bar{background:var(--k)}
+.gr .nm{font-weight:700;font-size:14px}
+.gr .nm small{display:block;font-weight:400;color:var(--g);font-size:12px}
+.track{position:relative;height:26px;display:grid;grid-template-columns:repeat(16,1fr)}
+.track:before{content:"";position:absolute;inset:12px 0;height:2px;background:var(--l)}
+.bar{position:relative;height:26px;border-radius:6px;background:var(--r);transform:scaleX(0);transform-origin:left;transition:transform 1s cubic-bezier(.3,.7,.2,1),background .2s}
+.gantt.in .bar{transform:scaleX(1)}
+.gr .det{grid-column:1/-1;max-height:0;overflow:hidden;transition:max-height .35s ease,padding .35s;font-size:14px;color:var(--g)}
+.gr.open .det{max-height:200px;padding-top:10px}
+.det ul{list-style:none;display:flex;flex-wrap:wrap;gap:6px}
+.det li{border:1px solid var(--l);border-radius:999px;padding:4px 10px;font-size:12px;color:var(--k)}
+/* passos */
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:40px}
+.step{border:1px solid var(--l);border-radius:14px;padding:22px;position:relative;overflow:hidden;transition:transform .25s,border-color .25s}
+.step:hover{transform:translateY(-4px);border-color:var(--k)}
+.step .n{font:800 44px/1 var(--mono);color:var(--l);transition:color .3s}
+.step:hover .n{color:var(--r)}
+.step h3{font-size:16px;margin:12px 0 4px}
+.step p{font-size:13px;color:var(--g)}
+.step:after{content:"";position:absolute;left:0;bottom:0;height:3px;width:0;background:var(--r);transition:width .4s}
+.step:hover:after{width:100%}
+/* rotina */
+.day{margin-top:40px;display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.slot{background:var(--k);color:var(--w);border-radius:14px;padding:22px}
+.slot .t{font:700 30px var(--mono);letter-spacing:-.03em}
+.slot .t em{font-style:normal;color:var(--r)}
+.slot p{color:#bdbdbd;font-size:14px;margin-top:6px}
+.slot .tag{display:inline-block;margin-top:14px;font:600 11px var(--mono);background:var(--r);padding:4px 8px;border-radius:6px}
+/* canal */
+.fmt{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:40px}
+.fc{border:1px solid var(--l);border-radius:14px;padding:22px;text-align:left}
+.fc .f{font:800 34px/1 var(--mono);color:var(--r)}
+.fc h3{font-size:15px;margin:10px 0 4px}
+.fc p{font-size:13px;color:var(--g)}
+.quad{margin-top:30px;display:flex;flex-wrap:wrap;gap:8px}
+.quad span{font-size:13px;padding:8px 14px;border-radius:999px;border:1px solid var(--k);transition:.2s;cursor:default}
+.quad span:hover{background:var(--k);color:var(--w)}
+.quad span b{color:var(--r);font-family:var(--mono);margin-right:6px}
+/* semana */
+.wk7{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;margin-top:40px}
+.dcard{border:1px solid var(--l);border-radius:12px;padding:14px 12px;min-height:190px;display:flex;flex-direction:column;gap:8px;cursor:pointer;transition:.25s;background:var(--w)}
+.dcard:hover{border-color:var(--k);transform:translateY(-3px)}
+.dcard.on{background:var(--k);color:var(--w);border-color:var(--k)}
+.dcard .d{font:700 12px var(--mono);color:var(--r)}
+.dcard .row{font-size:12px;line-height:1.3}
+.dcard .row i{display:block;font-style:normal;font:600 10px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--g)}
+.dcard.on .row i{color:#9a9a9a}
+.dcard .pub{margin-top:auto;font-size:11px;font-weight:700;color:var(--r)}
+/* roteiros */
+.tabs{display:flex;gap:6px;margin-top:36px;flex-wrap:wrap}
+.tabs button{font:600 13px system-ui;border:1px solid var(--k);background:var(--w);color:var(--k);border-radius:999px;padding:8px 16px;cursor:pointer;transition:.2s}
+.tabs button.on{background:var(--k);color:var(--w)}
+.panel{display:none;margin-top:26px;animation:fade .5s ease}
+.panel.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}}
+.tl{display:flex;height:54px;border-radius:12px;overflow:hidden;margin-bottom:14px}
+.tl div{display:grid;place-items:center;font:600 11px var(--mono);color:var(--w);border-right:2px solid var(--w);transition:filter .2s;cursor:default;text-align:center;padding:0 4px}
+.tl div:hover{filter:brightness(1.25)}
+.tl div:nth-child(odd){background:var(--k)}.tl div:nth-child(even){background:var(--r)}
+.lines{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.ln{border-left:3px solid var(--r);padding:4px 0 4px 14px}
+.ln b{font:700 12px var(--mono);color:var(--g)}
+.ln p{font-size:14px;margin-top:3px}
+.shorts{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.ph{border:2px solid var(--k);border-radius:22px;aspect-ratio:9/14;padding:18px;display:flex;flex-direction:column;justify-content:space-between;position:relative;overflow:hidden}
+.ph .hook{font-weight:800;font-size:17px;line-height:1.15}
+.ph .dr{height:90px;display:grid;place-items:center}
+.ph small{font:600 11px var(--mono);color:var(--g)}
+.ph .when{font:700 11px var(--mono);color:var(--r)}
+/* checklist */
+.chk{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:40px}
+.cg{border:1px solid var(--l);border-radius:14px;padding:20px}
+.cg h3{font-size:14px;margin-bottom:10px;display:flex;justify-content:space-between}
+.cg h3 span{font:700 12px var(--mono);color:var(--r)}
+.cg label{display:flex;gap:10px;align-items:flex-start;font-size:13px;padding:6px 0;cursor:pointer}
+.cg input{appearance:none;width:18px;height:18px;border:2px solid var(--k);border-radius:5px;flex:none;display:grid;place-items:center;cursor:pointer;transition:.2s;margin-top:1px}
+.cg input:checked{background:var(--r);border-color:var(--r)}
+.cg input:checked:after{content:"";width:5px;height:9px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg) translate(-1px,-1px)}
+.cg input:checked+span{color:var(--g);text-decoration:line-through}
+.prog{height:6px;background:var(--l);border-radius:9px;margin-top:28px;overflow:hidden}
+.prog b{display:block;height:100%;width:0;background:var(--r);transition:width .5s}
+.rule{margin-top:40px;background:var(--k);color:var(--w);border-radius:16px;padding:28px;display:flex;gap:20px;align-items:center}
+.rule b{font:800 28px var(--mono);color:var(--r)}
+footer{padding:48px 0;color:var(--g);font-size:13px}
+footer .links{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+footer a{border:1px solid var(--l);border-radius:999px;padding:8px 14px;text-decoration:none;color:var(--k);transition:.2s}
+footer a:hover{border-color:var(--r);color:var(--r)}
+@media(max-width:860px){.hero,.steps,.day,.fmt,.lines,.shorts,.chk{grid-template-columns:1fr}.wk7{grid-template-columns:repeat(2,1fr)}.road{grid-template-columns:repeat(2,1fr);row-gap:28px}.road:before,.road .fill{display:none}.gh,.gr{grid-template-columns:1fr}.gh{display:none}.qb{max-width:240px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}.rv{opacity:1;transform:none}.bar{transform:none}.road .fill{width:100%}}
+</style>
+</head>
+<body>
+<nav><div class="wrap">
+  <div class="logo"><i></i>Quântica do Zero</div>
+  <a href="#jornada">Jornada</a><a href="#trilha">Trilha</a><a href="#aula">Cada aula</a><a href="#rotina">Na rotina</a><a href="#canal">Canal</a><a href="#semana">Semana 1</a><a href="#roteiros">Roteiros</a><a href="#check">Checklist</a>
+</div></nav>
+
+<main class="wrap">
+<section class="hero" style="border:0">
+  <div class="rv">
+    <div class="k">A Jornada · João Ciodaro</div>
+    <h1>Aprender <span>em público</span>, gerar valor todo dia.</h1>
+    <p class="sub" style="margin-top:18px">Aprender computação quântica do zero mostrando o processo inteiro. Criar conteúdo, gerar valor e credibilidade, juntar gente que acompanha. O curso vem só no final.</p>
+    <div class="stats">
+      <div class="stat"><b data-n="16">0</b><small>semanas de estudo</small></div>
+      <div class="stat"><b data-n="112">0</b><small>dias de jornada</small></div>
+      <div class="stat"><b data-n="7">0</b><small>vídeos por semana</small></div>
+    </div>
+  </div>
+  <svg class="qb rv" viewBox="0 0 300 300" aria-label="Um qubit representado como uma seta girando">
+    <circle cx="150" cy="150" r="118" fill="none" stroke="#ececec" stroke-width="2"/>
+    <ellipse cx="150" cy="150" rx="118" ry="34" fill="none" stroke="#ececec" stroke-width="2" stroke-dasharray="4 6"/>
+    <circle class="pulse" cx="150" cy="150" r="128" fill="none" stroke="#d7191f" stroke-width="1"/>
+    <text x="150" y="20" text-anchor="middle" font-family="ui-monospace,monospace" font-size="15" font-weight="700">|0⟩</text>
+    <text x="150" y="292" text-anchor="middle" font-family="ui-monospace,monospace" font-size="15" font-weight="700">|1⟩</text>
+    <g class="arm"><line x1="150" y1="150" x2="150" y2="40" stroke="#0b0b0b" stroke-width="5" stroke-linecap="round"/><circle cx="150" cy="38" r="9" fill="#d7191f"/></g>
+    <circle cx="150" cy="150" r="6" fill="#0b0b0b"/>
+  </svg>
+</section>
+
+<section id="jornada">
+  <div class="rv"><div class="k">01 · Jornada</div><h2>4 fases, o curso só na última</h2></div>
+  <div class="road rv" id="road" style="grid-template-columns:repeat(4,1fr)"><div class="fill"></div>
+    <div class="ms"><div class="dot">1</div><p>Aprender em público<small>Semanas 1–16 · vídeo todo dia</small></p></div>
+    <div class="ms"><div class="dot">2</div><p>Credibilidade<small>Primeiro código real, projeto em máquina real</small></p></div>
+    <div class="ms"><div class="dot">3</div><p>Montar o curso<small>Depois da jornada, com o que a audiência pediu</small></p></div>
+    <div class="ms"><div class="dot">★</div><p>Pitch e venda<small>Para quem acompanhou tudo</small></p></div>
+  </div>
+</section>
+
+<section id="trilha">
+  <div class="rv"><div class="k">02 · Trilha</div><h2>O que estudar, e quando</h2><p class="sub">Toque num módulo para ver as aulas.</p></div>
+  <div class="gantt rv" id="gantt">
+    <div class="gh"><span></span><div class="wk"></div></div>
+  </div>
+</section>
+
+<section id="aula">
+  <div class="rv"><div class="k">03 · Cada aula</div><h2>O mesmo ciclo, toda vez</h2></div>
+  <div class="steps">
+    <div class="step rv"><div class="n">01</div><h3>Assistir</h3><p>Vídeo ou lição inteira, sem pausar demais.</p></div>
+    <div class="step rv"><div class="n">02</div><h3>Anotar</h3><p>Na plataforma: ideia em 1 frase, conceitos, dúvidas.</p></div>
+    <div class="step rv"><div class="n">03</div><h3>Marcar</h3><p>Aula concluída na trilha.</p></div>
+    <div class="step rv"><div class="n">04</div><h3>Check-in</h3><p>"Terminei a aula X" no chat. O Claude corrige e pergunta.</p></div>
+  </div>
+  <div class="rule rv"><b>!</b><p>Dúvida não espera o fim do módulo. Travou, manda no chat.</p></div>
+</section>
+
+<section id="rotina">
+  <div class="rv"><div class="k">04 · Na rotina</div><h2>Três momentos de estudo</h2></div>
+  <div class="day">
+    <div class="slot rv"><div class="t">11<em>:</em>50</div><p>Relâmpago · flashcards + 1 conceito</p><span class="tag">10 MIN · QUA A SEX</span></div>
+    <div class="slot rv"><div class="t">20<em>:</em>45</div><p>Aula do dia + anotações, OBS gravando</p><span class="tag">60 MIN · QUA E QUI</span></div>
+    <div class="slot rv"><div class="t">14<em>:</em>00</div><p>Revisar a semana e anotar dúvidas</p><span class="tag">45 MIN · SEX</span></div>
+  </div>
+</section>
+
+<section id="canal">
+  <div class="rv"><div class="k">05 · Canal</div><h2>Formatos</h2></div>
+  <div class="fmt">
+    <div class="fc rv"><div class="f">1×</div><h3>Vídeo do dia</h3><p>Rotina inteira, 8 a 12 min, sai 12h do dia seguinte.</p></div>
+    <div class="fc rv"><div class="f">3×</div><h3>Shorts</h3><p>Um conceito em 60 s. Shorts, TikTok e Reels.</p></div>
+    <div class="fc rv"><div class="f">1×</div><h3>Semana</h3><p>Resumo de domingo, 12 a 15 min.</p></div>
+    <div class="fc rv"><div class="f">1×</div><h3>Live / mês</h3><p>Estudando ao vivo e respondendo dúvidas.</p></div>
+  </div>
+  <div class="quad rv">
+    <span><b>1</b>Gancho</span><span><b>2</b>05:50</span><span><b>3</b>Treino</span><span><b>4</b>Negócios</span><span><b>5</b>Quântica</span><span><b>6</b>Rua e networking</span><span><b>7</b>Reflexão</span>
+  </div>
+  <p class="sub rv" style="margin-top:14px;font-size:14px">Os 7 quadros do vídeo do dia. Fecha sempre com o placar: estudo · treino · mousses · lucro · pessoa nova.</p>
+</section>
+
+<section id="semana">
+  <div class="rv"><div class="k">06 · Semana 1</div><h2>Vetores, matrizes e o spin</h2><p class="sub">3Blue1Brown caps. 1–3 + Bernhardt cap. 1. Toque num dia para destacar.</p></div>
+  <div class="wk7" id="wk7"></div>
+</section>
+
+<section id="roteiros">
+  <div class="rv"><div class="k">07 · Roteiros</div><h2>O que gravar</h2></div>
+  <div class="tabs rv" id="tabs">
+    <button class="on" data-p="p0">Vídeo 0</button><button data-p="p1">Shorts</button><button data-p="p2">Semana 1</button>
+  </div>
+  <div class="panel on" id="p0">
+    <div class="tl"><div style="flex:20">Gancho</div><div style="flex:40">Quem sou</div><div style="flex:90">O que é</div><div style="flex:90">O plano</div><div style="flex:60">Regras</div><div style="flex:60">Chamada</div></div>
+    <div class="lines">
+      <div class="ln"><b>0:00 · Gancho</b><p>"Em 16 semanas quero rodar um programa num computador quântico."</p></div>
+      <div class="ln"><b>0:20 · Quem sou</b><p>A barreira não é acesso. É conhecimento.</p></div>
+      <div class="ln"><b>1:00 · O que é</b><p>Bit vs. qubit. O mito de "testar tudo ao mesmo tempo".</p></div>
+      <div class="ln"><b>2:30 · O plano</b><p>Matemática → Watrous (IBM) → projeto em máquina real.</p></div>
+      <div class="ln"><b>4:00 · Regras</b><p>Estudar todo dia · mostrar os erros · virar curso.</p></div>
+      <div class="ln"><b>5:00 · Chamada</b><p>"O que você acha que é um computador quântico?"</p></div>
+    </div>
+  </div>
+  <div class="panel" id="p1">
+    <div class="shorts">
+      <div class="ph"><div class="when">DIA 2 → PUBLICA DIA 3</div><div class="hook">Um qubit é só uma seta?!</div>
+        <div class="dr"><svg width="120" height="90" viewBox="0 0 120 90"><line x1="20" y1="80" x2="20" y2="10" stroke="#0b0b0b" stroke-width="4"/><line x1="20" y1="80" x2="100" y2="80" stroke="#0b0b0b" stroke-width="4"/><line x1="20" y1="80" x2="80" y2="25" stroke="#d7191f" stroke-width="4"><animate attributeName="x2" values="20;80;100;80;20" dur="4s" repeatCount="indefinite"/><animate attributeName="y2" values="10;25;80;25;10" dur="4s" repeatCount="indefinite"/></line></svg></div>
+        <small>0 e 1 são setas. O qubit combina as duas.</small></div>
+      <div class="ph"><div class="when">DIA 4 → PUBLICA DIA 5</div><div class="hook">O NOT quântico é uma tabela de 4 números</div>
+        <div class="dr" style="font:800 30px var(--mono)">[<span style="color:var(--r)">0 1</span><br>&nbsp;1 0]</div>
+        <small>A porta X troca a seta do 0 pela do 1.</small></div>
+      <div class="ph"><div class="when">DIA 5 → PUBLICA DIA 6</div><div class="hook">O experimento de 1922 que deu origem ao qubit</div>
+        <div class="dr"><svg width="120" height="90" viewBox="0 0 120 90"><rect x="96" y="5" width="6" height="80" fill="#0b0b0b"/><circle cx="99" cy="25" r="7" fill="#d7191f"><animate attributeName="r" values="0;7;7" dur="2.5s" repeatCount="indefinite"/></circle><circle cx="99" cy="65" r="7" fill="#d7191f"><animate attributeName="r" values="0;7;7" dur="2.5s" begin=".3s" repeatCount="indefinite"/></circle><path d="M10 45 C50 45 70 25 96 25 M10 45 C50 45 70 65 96 65" stroke="#ececec" stroke-width="3" fill="none"/></svg></div>
+        <small>Stern-Gerlach: só duas manchas. Igual a um bit.</small></div>
+    </div>
+  </div>
+  <div class="panel" id="p2">
+    <div class="tl"><div style="flex:30">Gancho</div><div style="flex:60">Setup</div><div style="flex:150">Vetores</div><div style="flex:120">Base</div><div style="flex:150">Matrizes</div><div style="flex:120">Spin</div><div style="flex:90">Travei</div><div style="flex:60">Coment.</div><div style="flex:60">Próx.</div></div>
+    <div class="lines">
+      <div class="ln"><b>0:00 · Gancho</b><p>[X] horas, 3 vídeos, 1 capítulo e a maior surpresa.</p></div>
+      <div class="ln"><b>1:30 → 8:30 · Conteúdo</b><p>Vetores, base, matrizes e a porta X, com os brutos do OBS.</p></div>
+      <div class="ln"><b>10:30 · Onde travei</b><p>A dúvida mais difícil. Não corte este bloco.</p></div>
+    </div>
+    <p class="sub" style="font-size:14px;margin-top:16px">Edição: acelere 2x a 4x os trechos de estudo, com um contador de horas no canto.</p>
+  </div>
+</section>
+
+<section id="check" style="border:0">
+  <div class="rv"><div class="k">08 · Checklist</div><h2>Semana 1 em <span id="pct">0%</span></h2></div>
+  <div class="prog rv"><b id="bar"></b></div>
+  <div class="chk" id="chk"></div>
+</section>
+</main>
+
+<footer class="wrap">
+  Plano completo e detalhado no documento do curso.
+  <div class="links">
+    <a href="https://claude.ai/artifact/FpvcZCs2WPTGC7dAyPveG5" target="_blank" rel="noopener">Documento do curso</a>
+    <a href="https://claude.ai/artifact/CibCxhMycWGSQs2fPUX1rD" target="_blank" rel="noopener">Plataforma de estudo</a>
+    <a href="https://claude.ai/artifact/8uKUniTr5K3ivHFJSr9zJH" target="_blank" rel="noopener">Meu Dia</a>
+  </div>
+</footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+// trilha
+const MODS=[
+ ["Módulo 0","Preparação",1,1,["Conta IBM","Visão geral do Watrous","Python 3","Livro do Bernhardt"]],
+ ["Módulo 1","Álgebra linear · 3Blue1Brown",1,3,["Vetores","Combinações e base","Matrizes","Multiplicação","Determinante","Inversa","Produto escalar","Mudança de base","Autovetores"]],
+ ["Módulo 2","Leitura · Bernhardt",1,8,["Spin","Álgebra linear","Spin e qubits","Emaranhamento","Bell","Portas clássicas","Portas quânticas","Algoritmos","Impacto"]],
+ ["Módulo 3","Watrous · Fundamentos",4,8,["Um qubit","Vários qubits","Circuitos","Emaranhamento em ação","Badge IBM"]],
+ ["Módulo 4","Watrous · Algoritmos",9,12,["Consultas quânticas","Fundamentos","Shor","Grover","Grover no simulador"]],
+ ["Módulo 5","Prática e projeto final",13,16,["Quantum Computing in Practice","Job em máquina real","Escolher projeto","Entregar projeto"]]];
+const g=$("gantt");g.querySelector(".wk").innerHTML=Array.from({length:16},(_,i)=>"<span>"+(i+1)+"</span>").join("");
+MODS.forEach((m,i)=>{const r=document.createElement("div");r.className="gr";
+ r.innerHTML='<div class="nm">'+m[0]+'<small>'+m[1]+'</small></div><div class="track"><div class="bar" style="grid-column:'+m[2]+'/'+(m[3]+1)+';transition-delay:'+(i*.15)+'s"></div></div><div class="det"><ul>'+m[4].map(x=>"<li>"+x+"</li>").join("")+"</ul></div>";
+ r.onclick=()=>r.classList.toggle("open");g.appendChild(r)});
+// semana
+const W=[["QUA 9","Módulo 0: conta IBM + visão geral","Montar o canal + vídeo 0","—"],["QUI 10","3Blue1Brown cap. 1","Você estudando + Short 1","Vídeo 0"],["SEX 11","3Blue1Brown cap. 2","Você estudando","Short 1"],["SÁB 12","3Blue1Brown cap. 3","Short 2","—"],["DOM 13","Bernhardt cap. 1 · Spin","Short 3","Short 2"],["SEG 14","Revisão + quiz com o Claude","Fechamento do vídeo longo","Short 3"],["TER 15","Folga","—","Vídeo da Semana 1"]];
+$("wk7").innerHTML=W.map((d,i)=>'<div class="dcard rv" style="transition-delay:'+(i*.06)+'s"><div class="d">DIA '+(i+1)+' · '+d[0]+'</div><div class="row"><i>Estudo</i>'+d[1]+'</div><div class="row"><i>Gravar</i>'+d[2]+'</div><div class="pub">'+(d[3]==="—"?"":"▶ "+d[3])+'</div></div>').join("");
+$("wk7").addEventListener("click",e=>{const c=e.target.closest(".dcard");if(!c)return;document.querySelectorAll(".dcard").forEach(x=>x!==c&&x.classList.remove("on"));c.classList.toggle("on")});
+// tabs
+$("tabs").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;document.querySelectorAll("#tabs button").forEach(x=>x.classList.toggle("on",x===b));document.querySelectorAll(".panel").forEach(p=>p.classList.toggle("on",p.id===b.dataset.p))});
+// checklist
+const C=[["Antes de começar",["Canal criado (YouTube, TikTok, Instagram)","Bio e banner no ar","OBS e áudio testados","Pastas criadas","Link da lista de espera"]],
+ ["Estudo",["Conta IBM + visão geral","3Blue1Brown cap. 1","3Blue1Brown cap. 2","3Blue1Brown cap. 3","Bernhardt cap. 1","Quiz com o Claude"]],
+ ["Gravar e publicar",["Vídeo 0","Short 1","Short 2","Short 3","Brutos do OBS","Vídeo da Semana 1","Comentários respondidos"]]];
+let S={};try{S=JSON.parse(localStorage.getItem("plano-chk")||"{}")}catch(e){}
+$("chk").innerHTML=C.map((g,gi)=>'<div class="cg rv"><h3>'+g[0]+'<span id="c'+gi+'"></span></h3>'+g[1].map((t,ti)=>{const k=gi+"-"+ti;return '<label><input type="checkbox" data-k="'+k+'"'+(S[k]?" checked":"")+'><span>'+t+'</span></label>'}).join("")+"</div>").join("");
+const upd=()=>{let tot=0,done=0;C.forEach((g,gi)=>{let d=0;g[1].forEach((_,ti)=>{if(S[gi+"-"+ti])d++});tot+=g[1].length;done+=d;$("c"+gi).textContent=d+"/"+g[1].length});const p=Math.round(done/tot*100);$("pct").textContent=p+"%";$("bar").style.width=p+"%"};
+$("chk").addEventListener("change",e=>{const k=e.target.dataset.k;if(!k)return;S[k]=e.target.checked;try{localStorage.setItem("plano-chk",JSON.stringify(S))}catch(x){}upd()});upd();
+// contadores
+const count=el=>{const n=+el.dataset.n,t0=performance.now();const f=t=>{const p=Math.min(1,(t-t0)/1200);el.textContent=Math.round(n*(1-Math.pow(1-p,3)));if(p<1)requestAnimationFrame(f)};requestAnimationFrame(f)};
+// reveal
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");e.target.querySelectorAll("[data-n]").forEach(count);io.unobserve(e.target)}}),{threshold:.15});
+document.querySelectorAll(".rv,#road,#gantt").forEach(el=>io.observe(el));
+// nav ativo
+const secs=[...document.querySelectorAll("section[id]")],links=[...document.querySelectorAll("nav a")];
+addEventListener("scroll",()=>{let cur="";secs.forEach(s=>{if(s.getBoundingClientRect().top<120)cur=s.id});links.forEach(a=>a.classList.toggle("on",a.getAttribute("href")==="#"+cur))},{passive:true});
+}
+</script>
+</body>
+</html>
