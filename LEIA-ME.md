@@ -1,4 +1,4 @@
-# Central JC — versão independente
+# Órbita
 
 Funciona sem o Claude: login próprio, banco na nuvem grátis (Supabase), dados cifrados de ponta a ponta e app instalável no Windows, Mac e iPhone.
 
@@ -15,7 +15,7 @@ Funciona sem o Claude: login próprio, banco na nuvem grátis (Supabase), dados 
 4. Abra o endereço, toque em **Criar conta**, confirme pelo e-mail e entre.
 
 ## Instalar
-- **Windows e Mac:** abra no Chrome ou Edge → ícone de instalar na barra de endereço → *Instalar Central JC*.
+- **Windows e Mac:** abra no Chrome ou Edge → ícone de instalar na barra de endereço → *Instalar Órbita*.
 - **iPhone:** abra no Safari → Compartilhar → *Adicionar à Tela de Início*.
 Todos usam o mesmo login e sincronizam em tempo real.
 
