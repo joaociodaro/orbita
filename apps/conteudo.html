@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<script>
+/* ponte: dentro da Central, salva na conta através da página principal */
+if(!window.claude&&window.parent!==window){(function(){const P=new Map;let n=0;
+addEventListener("message",e=>{const m=e.data;if(m&&m.hubR&&P.has(m.id)){P.get(m.id)(m);P.delete(m.id)}});
+const ask=(op,a)=>new Promise(r=>{const id=++n;P.set(id,r);parent.postMessage(Object.assign({hub:1,id,op},a||{}),"*");setTimeout(()=>{if(P.has(id)){P.delete(id);r({err:"timeout"})}},15000)});
+const user={id:()=>ask("uid").then(m=>{if(m.err)throw new Error(m.err);return m.v})};
+const db={collection:c=>({doc:k=>{const path=c+"/"+k;return{
+ get:()=>ask("get",{path}).then(m=>{if(m.err)throw new Error(m.err);return{exists:!!m.exists,metadata:{fromCache:!!m.fromCache},data:()=>m.data}}),
+ set:d=>ask("set",{path,data:d}).then(m=>{if(m.err)throw new Error(m.err)})}}})};
+window.claude={use:async name=>{const m=await ask("ok");if(!m.v)return null;return name==="db"?db:name==="user"?user:null}};})()}
+</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Conteúdo</title>
+<style>
+/* VOICE: ordens curtas de diretor. IDEA: uma mesa de produção: cada vídeo é uma pauta com roteiro em blocos, plano de edição e textos prontos.
+   PICTURE: linha do tempo colorida de cada vídeo + teleprompter em tela cheia.
+   COLOUR: preto profundo, branco, vermelho #ff2d3a como acento. TYPE: system-ui pesado + mono em tempos. LAYOUT: lista de pautas, abre o detalhe por cima. */
+:root{--a:#ff2d3a;--bg:#07080c;--c:#101218;--l:rgba(255,255,255,.1);--g:rgba(255,255,255,.6);--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+*{box-sizing:border-box;margin:0;padding:0;min-width:0}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:#fff;-webkit-font-smoothing:antialiased;line-height:1.45;padding-bottom:env(safe-area-inset-bottom)}
+button{font:inherit;color:inherit;cursor:pointer}
+.w{max-width:1100px;margin:0 auto;padding:26px clamp(14px,4vw,40px) 80px}
+.k{font:700 11px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--a)}
+h1{font-size:clamp(30px,6vw,52px);letter-spacing:-.04em;line-height:1;font-weight:900;margin:8px 0 6px}
+.sub{color:var(--g);max-width:620px;font-size:15px}
+.tabs{display:flex;gap:8px;margin:22px 0 6px;overflow-x:auto;scrollbar-width:none}.tabs::-webkit-scrollbar{display:none}
+.tabs button{flex:none;border:1px solid var(--l);background:none;border-radius:999px;padding:9px 16px;font-weight:700;font-size:13px;transition:.15s}
+.tabs button.on{background:#fff;color:#000;border-color:#fff}
+.pipe{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:18px 0}
+.pipe div{background:var(--c);border:1px solid var(--l);border-radius:14px;padding:12px}
+.pipe b{display:block;font:800 24px var(--mono)}.pipe small{color:var(--g);font-size:11px}
+.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px;margin-top:8px}
+.card{background:linear-gradient(160deg,#141720,#0c0e13);border:1px solid var(--l);border-radius:20px;padding:18px;cursor:pointer;transition:transform .2s,border-color .2s;position:relative;overflow:hidden;animation:up .5s backwards}
+.card:hover{transform:translateY(-3px);border-color:rgba(255,255,255,.3)}
+@keyframes up{from{opacity:0;transform:translateY(12px)}}
+.card .fm{position:absolute;right:14px;top:14px;font:700 10px var(--mono);color:var(--g);border:1px solid var(--l);border-radius:6px;padding:3px 6px}
+.card .th{font:700 11px var(--mono);color:var(--a);letter-spacing:.08em;text-transform:uppercase}
+.card h3{font-size:18px;letter-spacing:-.02em;line-height:1.15;margin:8px 0 6px;padding-right:44px}
+.card p{color:var(--g);font-size:13px}
+.st{display:inline-flex;align-items:center;gap:6px;margin-top:12px;font:700 11px var(--mono);padding:5px 10px;border-radius:999px;background:rgba(255,255,255,.07)}
+.st i{width:7px;height:7px;border-radius:50%;background:var(--sc,#888)}
+.mini{display:flex;gap:3px;height:6px;margin-top:12px;border-radius:9px;overflow:hidden}.mini span{background:#2a2d36}.mini span:nth-child(odd){background:var(--a)}
+/* detalhe */
+#dt{position:fixed;inset:0;background:var(--bg);z-index:20;overflow-y:auto;display:none;animation:up .35s}
+#dt.on{display:block}
+.bar{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:10px;padding:12px clamp(14px,4vw,40px);background:rgba(7,8,12,.9);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-bottom:1px solid var(--l)}
+.bar .bk{border:1px solid var(--l);background:none;border-radius:12px;padding:8px 12px;font-weight:700}
+.bar .sp{margin-left:auto;display:flex;gap:8px}
+.btn{border:0;background:#fff;color:#000;font-weight:800;border-radius:999px;padding:11px 18px;font-size:14px;transition:.15s;white-space:nowrap}
+.btn:hover{background:var(--a);color:#fff}
+.btn.gh{background:none;color:#fff;border:1px solid var(--l)}
+.sec{margin-top:28px}.sec h2{font-size:13px;font-family:var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--g);margin-bottom:12px}
+.stages{display:flex;gap:6px;flex-wrap:wrap}
+.stages button{border:1px solid var(--l);background:none;border-radius:999px;padding:8px 13px;font-size:13px;font-weight:700}
+.stages button.on{background:var(--a);border-color:var(--a)}
+.tl{display:flex;height:44px;border-radius:12px;overflow:hidden;margin-bottom:12px}
+.tl button{border:0;color:#fff;font:600 10px var(--mono);border-right:2px solid var(--bg);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 4px}
+.tl button:nth-child(odd){background:#20232c}.tl button:nth-child(even){background:var(--a)}
+.blk{display:grid;grid-template-columns:78px 1fr;gap:14px;border:1px solid var(--l);border-radius:16px;padding:14px 16px;margin-bottom:8px;background:var(--c)}
+.blk.on{border-color:var(--a)}
+.blk .t{font:700 12px var(--mono);color:var(--a)}
+.blk h4{font-size:15px;margin-bottom:3px}.blk .id{color:var(--g);font-size:13px}
+.blk .say{margin-top:8px;font-size:15px;border-left:3px solid var(--a);padding-left:12px;display:none}
+.blk.open .say{display:block}
+.blk .tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.blk .tags span{font:600 11px var(--mono);background:rgba(255,255,255,.07);padding:3px 8px;border-radius:6px}
+.blk .tags span.e{color:#ffb4b9}
+.tog{background:none;border:0;color:var(--a);font-weight:800;font-size:12px;margin-top:6px}
+.thumb{aspect-ratio:16/9;border-radius:16px;background:radial-gradient(70% 90% at 75% 50%,rgba(255,45,58,.35),transparent 60%),linear-gradient(135deg,#1a1c25,#05060a);position:relative;overflow:hidden;border:1px solid var(--l)}
+.thumb.v{aspect-ratio:9/16;max-width:260px}
+.thumb .tx{position:absolute;left:6%;top:50%;transform:translateY(-50%);font:900 clamp(22px,5vw,44px)/.95 system-ui;letter-spacing:-.04em;max-width:58%;text-transform:uppercase;text-shadow:0 6px 30px rgba(0,0,0,.6)}
+.thumb.v .tx{left:8%;right:8%;top:auto;bottom:16%;transform:none;max-width:none;font-size:30px}
+.thumb .face{position:absolute;right:6%;bottom:0;width:34%;height:86%;border-radius:50% 50% 0 0;background:linear-gradient(#2c2f3a,#15171d);display:grid;place-items:center;font:600 11px var(--mono);color:var(--g);text-align:center;padding:10px}
+.thumb.v .face{left:20%;right:20%;width:auto;height:46%;top:10%;bottom:auto;border-radius:50%}
+.tnote{color:var(--g);font-size:13px;margin-top:8px}
+.cp{display:grid;grid-template-columns:1fr auto;gap:12px;background:var(--c);border:1px solid var(--l);border-radius:14px;padding:14px 16px;margin-bottom:8px}
+.cp .lb{font:700 10px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--g)}
+.cp .tx{font-size:14px;margin-top:4px;white-space:pre-line}
+.cpb{border:1px solid var(--l);background:none;border-radius:10px;padding:8px 12px;font-size:12px;font-weight:800;align-self:start;min-width:78px}
+.cpb.ok{background:var(--a);border-color:var(--a)}
+.ed{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px}
+.ed div{background:var(--c);border:1px solid var(--l);border-radius:14px;padding:14px;font-size:13px;color:var(--g)}.ed b{display:block;color:#fff;font-size:14px;margin-bottom:4px}
+.cuts{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
+.cut{background:var(--c);border:1px solid var(--l);border-radius:18px;padding:14px;cursor:pointer}
+.cut .hk{font-weight:850;font-size:16px;line-height:1.15;margin:6px 0}.cut small{color:var(--g);font-size:12px}
+/* teleprompter */
+#tp{position:fixed;inset:0;background:#000;z-index:40;display:none;flex-direction:column}
+#tp.on{display:flex}
+.tpt{display:flex;align-items:center;gap:12px;padding:calc(12px + env(safe-area-inset-top)) 18px 12px;border-bottom:1px solid #1d1d1d;font:700 13px var(--mono)}
+.tpt .rec{color:var(--a);display:flex;align-items:center;gap:8px}.tpt .rec i{width:10px;height:10px;border-radius:50%;background:var(--a);animation:bl 1.2s infinite}
+@keyframes bl{50%{opacity:.2}}
+.tpt .sp{margin-left:auto;display:flex;gap:6px}
+.tpt button{background:#151515;border:1px solid #2a2a2a;border-radius:9px;padding:7px 11px;font:700 12px var(--mono)}
+.tpb{flex:1;display:flex;flex-direction:column;justify-content:center;padding:4vh 7vw;overflow:auto}
+.tpb .lbl{font:700 13px var(--mono);color:var(--a);letter-spacing:.1em;text-transform:uppercase;margin-bottom:16px}
+.tpb .txt{font-size:clamp(26px,4.4vw,56px);line-height:1.22;font-weight:750;animation:up .35s}
+.tpb .txt em{font-style:normal;color:var(--a)}
+.tpb .act{margin-top:20px;font:600 14px var(--mono);color:#8a8a8a}
+.tpf{display:flex;gap:5px;padding:12px 18px}.tpf i{flex:1;height:5px;border-radius:9px;background:#222}.tpf i.d{background:var(--a)}
+.tpn{display:flex;justify-content:space-between;gap:10px;padding:0 18px calc(18px + env(safe-area-inset-bottom))}
+.tpn button{flex:1;border:1px solid #2a2a2a;background:none;border-radius:14px;padding:15px;font-weight:800}.tpn .nx{background:var(--a);border-color:var(--a)}
+#toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translate(-50%,120px);background:#fff;color:#000;padding:10px 18px;border-radius:12px;font-weight:700;font-size:13px;transition:transform .3s;z-index:60}
+#toast.on{transform:translate(-50%,0)}
+@media(max-width:640px){.pipe{grid-template-columns:repeat(5,minmax(64px,1fr));overflow-x:auto;scrollbar-width:none}.pipe::-webkit-scrollbar{display:none}.blk{grid-template-columns:1fr;gap:4px}.bar .sp .gh{display:none}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="w">
+ <div class="k" id="kk"></div><h1 id="hh"></h1><p class="sub" id="ss"></p>
+ <div class="pipe" id="pipe"></div>
+ <div class="tabs" id="tabs"></div>
+ <div class="list" id="list"></div>
+ <div class="sec" id="estilo"></div>
+</div>
+<div id="dt"></div>
+<div id="tp"><div class="tpt"><span class="rec"><i></i><span id="tpc">00:00</span></span><span id="tpn2"></span><span class="sp"><button id="tpz">A−</button><button id="tpZ">A+</button><button id="tpx">✕</button></span></div>
+ <div class="tpb"><div class="lbl" id="tpl"></div><div class="txt" id="tpt"></div><div class="act" id="tpa"></div></div><div class="tpf" id="tpf"></div>
+ <div class="tpn"><button id="tpp">← Voltar</button><button class="nx" id="tpnx">Próximo →</button></div></div>
+<div id="toast"></div>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const hl=s=>esc(s).replace(/\*(.+?)\*/g,"<em>$1</em>");
+const F=(new URLSearchParams(location.search).get("f")||"h")==="v"?"v":"h";
+
+/* ======== ESTILO DA CASA (vale para tudo) ======== */
+const STYLE={h:[["Visual","Minimalista e profissional, camadas de efeito discretas. Nada de meme ou emoji na tela."],["Ritmo","Corte seco a cada 4–8 s. Zoom lento de 100% para 105% nas falas longas."],["Música","Lo-fi ou eletrônica calma. Caixa discreta no canto com ♪ nome da música — artista."],["Texto na tela","Sans-serif branca, peso médio, entra com fade + leve subida. Uma ideia por vez."],["B-roll","Macro do setup, mãos no teclado, tela do sistema, rua, café. Luz lateral."],["Cor","Contraste alto, pretos profundos, tom levemente frio. Mesmo preset em todos."],["Som","Whoosh sutil nas transições, sem efeitos cômicos. Voz limpa com redução de ruído."],["Thumbnail","Rosto real + até 4 palavras + 1 objeto. Fundo escuro com brilho vermelho."]],
+v:[["Gancho","A frase mais forte nos primeiros 1,5 s, com texto grande na tela."],["Legenda","Palavra a palavra, grande, centro-baixo, destaque vermelho na palavra-chave."],["Ritmo","Corte a cada 2–3 s. Zoom punch-in de 110% para marcar ênfase."],["Formato","9:16, 30–60 s. Rosto no terço de cima, nada importante nas bordas."],["Final","Pergunta ou convite que puxa para o vídeo longo ou para comentar."],["Postagem","Mesmo vídeo em Shorts, Reels e TikTok. Legenda e hashtags abaixo."]]};
+
+/* ======== VÍDEOS HORIZONTAIS 16:9 ========
+   bloco: [tempo, título, ideia, fala (teleprompter, *destaque*), B-roll, edição] */
+const H=[
+{id:"setup",tema:"Setup",t:"MEU SETUP PARA ESTUDAR, FAZER DINHEIRO e JOGAR!",dur:"10–13 min",
+ tits:["MEU SETUP PARA ESTUDAR, FAZER DINHEIRO e JOGAR!","Um setup, três vidas: estudo, trabalho e jogo","Tour completo pelo meu setup (2026)"],
+ thumb:"MEU SETUP",face:"Você sentado, olhando para o setup aceso",
+ desc:"Tour completo pelo setup onde eu estudo, trabalho e jogo. Cada item, por que escolhi e como uso no dia a dia.\n\n[lista dos itens com links]\n\n00:00 Abertura\n00:40 A mesa\n02:00 Estudar\n04:30 Fazer dinheiro\n07:00 Jogar e lives\n09:30 Detalhes que mudam tudo\n11:00 Encerramento\n\n#setup #produtividade #homeoffice",
+ tags:"setup, setup gamer, home office, setup para estudar, setup produtividade, ps5, macbook",
+ b:[["0:00","Abertura","Plano sem fala, só o setup acendendo.","","Luzes apagadas → acendem em sequência, travelling lento.","Música entra forte, título com fade."],
+ ["0:20","Gancho","Por que esse setup é diferente.","Esse setup não é só bonito. É daqui que eu *estudo, trabalho e jogo*. Hoje eu te mostro cada coisa e *por que* ela está aqui.","Você entrando no quadro e sentando.","Caixa ♪ música no canto."],
+ ["0:40","A mesa","Base, posição e organização.","Começando pela base: a mesa e a cadeira. Passo *muitas horas* aqui, então isso foi a primeira coisa que eu resolvi.","Macro da mesa, cabos, cadeira.","Texto: item + 1 detalhe."],
+ ["2:00","Estudar","Onde e como você estuda.","Aqui é o lado dos estudos. [o que você estuda hoje e como o setup ajuda: tela, caderno, fone].","Caderno, tela com aula, mão escrevendo.","Zoom lento 105%."],
+ ["4:30","Fazer dinheiro","O setup como ferramenta de trabalho.","Esse mesmo setup é onde eu *trabalho*: escritório, empresas e criação de conteúdo. [mostre o fluxo real, sem dados de cliente].","Tela do sistema, teclado, câmera.","Borrar qualquer informação sensível."],
+ ["7:00","Jogar e lives","PS5, captura e lives.","E quando o dia acaba, o setup vira lazer: *PS5*, monitor e as lives. [como você liga tudo].","Controle, tela do jogo, webcam.","Corte mais rápido, música sobe."],
+ ["9:30","Detalhes","Pequenas coisas que fazem diferença.","Os detalhes que ninguém repara, mas que *mudam tudo*: [luz, cabo, suporte, cheiro do café].","Macros em sequência.","Transições whoosh sutis."],
+ ["11:00","Encerramento","Chamada para o próximo vídeo.","No próximo vídeo eu conto *como eu conquistei* esse setup, do zero. Se inscreve pra não perder.","Você levantando, luz apagando.","Tela final com vídeo sugerido."]],
+ cuts:[["Esse setup é onde eu estudo, trabalho e jogo","Abertura + gancho"],["O detalhe do setup que ninguém repara","Bloco Detalhes"],["De escritório a lives de PS5 no mesmo lugar","Blocos Fazer dinheiro + Jogar"]]},
+{id:"conquista",tema:"História",t:"Como eu conquistei meu setup (do zero)",dur:"10–14 min",
+ tits:["Como eu conquistei meu setup (do zero)","Não ganhei nada disso: a história por trás do meu setup","Do zero ao setup dos sonhos: o que ninguém mostra"],
+ thumb:"DO ZERO",face:"Foto antiga sua de um lado, setup do outro",
+ desc:"A história real por trás do setup: de onde eu vim, o que fiz para pagar cada item e o que aprendi no caminho.\n\n00:00 O começo\n01:30 A primeira peça\n04:00 Trabalho e vendas\n07:00 Os erros\n09:30 O que eu faria diferente\n12:00 Recado final\n\n#historia #empreendedorismo #setup",
+ tags:"como montei meu setup, história, empreendedorismo, do zero, vender, renda extra",
+ b:[["0:00","Gancho","O contraste antes x agora.","Tudo isso aqui eu *não ganhei*. Cada peça tem uma história, e hoje eu te conto todas.","Corte do setup atual para foto antiga.","Transição suave de cor para preto e branco."],
+ ["0:30","O começo","Onde você estava.","[Onde você estava quando começou: estudo, trabalho, primeiro computador].","Fotos antigas, faculdade.","Caixa com ano na tela."],
+ ["1:30","A primeira peça","O primeiro item que você comprou com o próprio dinheiro.","A primeira coisa que eu comprei com *o meu dinheiro* foi [item]. E eu paguei assim: [como].","Item em macro.","Texto: valor e mês, se quiser mostrar."],
+ ["4:00","Trabalho e vendas","De onde veio o dinheiro.","Advocacia, empresas, *vender mousse na rua*, placas NFC… [o que pagou o quê]. Nada caiu do céu.","Você vendendo, trabalhando.","Montagem rápida com música."],
+ ["7:00","Os erros","O que deu errado.","Também errei: [compra errada, dívida, item que não valeu]. Isso me ensinou que *[lição]*.","Você falando, plano fechado.","Sem música, só voz."],
+ ["9:30","Faria diferente","Conselho prático.","Se eu começasse hoje, faria três coisas: *um*, [x]; *dois*, [y]; *três*, [z].","Lista na tela.","Números grandes animados."],
+ ["12:00","Recado final","Fechamento emocional.","Setup não é sobre equipamento. É sobre *o que você constrói* com ele. Comenta qual vai ser a sua primeira peça.","Plano aberto do setup.","Música volta, fade out."]],
+ cuts:[["Nada desse setup caiu do céu","Gancho"],["A primeira coisa que comprei com meu dinheiro","Bloco A primeira peça"],["3 coisas que eu faria diferente","Bloco Faria diferente"]]},
+{id:"rj",tema:"Mercado",t:"O que é recuperação judicial (explicado de um jeito simples)",dur:"8–12 min",
+ tits:["O que é recuperação judicial (explicado de um jeito simples)","Por que empresas grandes quebram? Um advogado explica","Recuperação judicial: o que acontece por dentro"],
+ thumb:"EMPRESA QUEBROU?",face:"Você sério, de terno, gráfico caindo atrás",
+ desc:"Recuperação judicial sem juridiquês: o que é, por que existe, quem ganha e quem perde. Conteúdo educativo, não é consultoria.\n\n00:00 Por que empresas quebram\n01:30 O que é a RJ\n04:00 Como funciona na prática\n07:00 Credores e assembleia\n09:00 Mitos\n10:30 Encerramento\n\n#direito #empresas #recuperacaojudicial",
+ tags:"recuperação judicial, falência, direito empresarial, empresas, crédito, advogado explica",
+ b:[["0:00","Gancho","Pergunta forte.","Por que uma empresa que fatura *milhões* pede socorro na Justiça? Eu trabalho exatamente com isso, e vou te explicar simples.","Manchetes genéricas borradas.","Zoom lento."],
+ ["1:30","O que é","Definição clara.","Recuperação judicial é uma *chance* que a lei dá para a empresa reorganizar as dívidas e continuar funcionando, em vez de fechar.","Você + texto na tela.","Lower third: Lei 11.101/2005."],
+ ["4:00","Na prática","Passo a passo resumido.","Na prática: a empresa pede, o juiz analisa, ela apresenta um *plano* de pagamento e os credores votam.","Animação de 4 passos.","Ícones simples, sem emoji."],
+ ["7:00","Credores","Assembleia e poder de voto.","Quem decide se o plano passa são os *credores*, na assembleia. É ali que a briga acontece.","Ilustração de mesa redonda.","Cor de destaque nos números."],
+ ["9:00","Mitos","3 mitos comuns.","Três mitos: *um*, que RJ é calote; *dois*, que só empresa grande pede; *três*, que é o fim da empresa.","Lista na tela.","Cada mito com um X animado."],
+ ["10:30","Encerramento","Aviso e chamada.","Isso é conteúdo educativo, não consultoria. Se quiser uma parte dois sobre *como investidores ganham dinheiro com isso*, comenta.","Você.","Tela final."]],
+ cuts:[["Por que empresa que fatura milhões pede socorro?","Gancho + O que é"],["Recuperação judicial não é calote","Bloco Mitos"],["Quem decide o futuro da empresa","Bloco Credores"]]},
+{id:"tech",tema:"Mercado",t:"Como a tecnologia está mudando o mercado de crédito e insolvência",dur:"8–11 min",
+ tits:["A tecnologia está mudando o mercado de crédito","Dados que valem milhões: o lado tech da insolvência","Por que eu, advogado, virei sócio de tecnologia"],
+ thumb:"DADOS = DINHEIRO",face:"Você com tela de dados atrás",
+ desc:"Como dados e automação estão mudando a forma de achar oportunidades em empresas em crise, e por que eu juntei direito e tecnologia.\n\n#tecnologia #direito #dados",
+ tags:"legaltech, dados, crédito, insolvência, tecnologia, empreendedorismo",
+ b:[["0:00","Gancho","Contraste advogado x tech.","Sou advogado e *sócio de tecnologia*. Parece estranho, mas é aí que está a oportunidade.","Você + código na tela.","Glitch sutil de transição."],
+ ["1:00","O problema","Informação espalhada.","Processos de empresas em crise estão *espalhados* por tribunais e diários oficiais. Quem acha primeiro, sai na frente.","Tela de busca genérica.","Borrar dados reais."],
+ ["3:00","A solução","Automação e dados.","A ideia é simples: *capturar, organizar e alertar*. O que um analista levaria dias, o sistema faz em minutos.","Diagrama de 3 etapas.","Animação de fluxo."],
+ ["6:00","Quem ganha","Investidores, credores, empresas.","Isso ajuda investidor, credor e a própria empresa a *decidir mais rápido*.","Ícones.","Texto curto."],
+ ["8:00","Encerramento","Visão de futuro.","Daqui a alguns anos, quem não usar dados nesse mercado *vai ficar para trás*. Comenta se quer ver por dentro.","Você.","Tela final."]],
+ cuts:[["Advogado e sócio de tecnologia?","Gancho"],["O que um analista faz em dias, o sistema faz em minutos","Bloco A solução"]]},
+{id:"nfc",tema:"Negócio",t:"Vendo placas NFC para comércios: como funciona o negócio",dur:"8–12 min",
+ tits:["Vendo placas NFC para comércios: como funciona","Esse cartão aumenta as avaliações no Google","Um negócio simples que todo comércio precisa"],
+ thumb:"+ AVALIAÇÕES",face:"Você segurando a placa NFC perto do celular",
+ desc:"Como funciona o meu negócio de placas NFC: o problema que resolve, como vendo e o que aprendi abordando comércios.\n\n#negocio #empreendedorismo #marketing",
+ tags:"placa nfc, avaliações google, negócio, empreendedorismo, marketing local",
+ b:[["0:00","Gancho","Demonstração.","Encosta o celular aqui e… *pronto*, o cliente já está na página de avaliação.","Close: celular encostando na placa.","Som de clique sutil."],
+ ["0:40","O problema","Avaliação vale dinheiro.","Comércio com *poucas avaliações* perde cliente para o vizinho. E pedir avaliação dá vergonha.","Fachadas de lojas.","Números de nota na tela."],
+ ["2:30","A solução","Como a placa funciona.","A placa tem NFC e QR code. Um toque e a pessoa já avalia. *Sem app, sem complicação*.","Placa em macro.","Animação do fluxo."],
+ ["5:00","Como eu vendo","Prospecção real.","Eu procuro comércios bons com *nota baixa ou poucas avaliações* e mostro a placa funcionando na hora.","Você entrando numa loja (com autorização).","Câmera na mão."],
+ ["8:00","Números e lições","O que funciona.","O que mais funcionou foi [x]. O que não funcionou: [y].","Você.","Lista animada."],
+ ["10:00","Encerramento","Chamada.","Se você tem um comércio, comenta que eu te mostro como funciona.","Placa + logo.","Tela final."]],
+ cuts:[["Encosta o celular e pronto","Gancho"],["Poucas avaliações estão te custando clientes","O problema"],["Como eu escolho quais lojas abordar","Como eu vendo"]]},
+{id:"dia",tema:"Rotina",t:"Um dia comigo: advogado, empresário e criador de conteúdo",dur:"10–14 min",
+ tits:["Um dia comigo: advogado, empresário e criador","24 horas de um advogado que também vende na rua","Minha rotina real (sem romantizar)"],
+ thumb:"UM DIA COMIGO",face:"Você andando na rua, olhando para a câmera",
+ desc:"Um dia real da minha rotina: escritório, empresas, vendas na rua, estudo e conteúdo. Sem romantizar.\n\n#rotina #produtividade #vlog",
+ tags:"rotina, dia na vida, produtividade, empreendedor, advogado, vlog",
+ b:[["0:00","Gancho","Promessa do vídeo.","Hoje você vai ver *um dia inteiro* comigo, do escritório até a venda na rua.","Montagem rápida do dia.","Contador de hora no canto."],
+ ["0:40","Manhã","Acordar, treino, foco.","[Como começa seu dia: hora, treino, primeiro bloco de trabalho].","Café, academia.","Timelapse."],
+ ["3:00","Trabalho","Escritório e empresas.","Agora é o *trabalho sério*. [O que você decide hoje, sem expor clientes].","Mesa, tela borrada.","Borrar dados."],
+ ["6:00","Rua","Vendas e pessoas.","De tarde eu vou pra rua. [vendas, conversas, networking].","Câmera na mão, rua.","Áudio ambiente."],
+ ["9:00","Noite","Estudo e conteúdo.","À noite: estudo e *gravo conteúdo*. Inclusive este vídeo.","Setup aceso.","Música calma."],
+ ["11:30","Reflexão","Lição do dia.","A lição de hoje: *[1 frase]*. Comenta o que você achou da rotina.","Você.","Fade out."]],
+ cuts:[["Advogado de manhã, vendedor de tarde","Gancho + Rua"],["Minha rotina sem romantizar","Reflexão"]]},
+{id:"conteudo",tema:"Processo",t:"Como eu produzo conteúdo com IA (meu sistema completo)",dur:"9–12 min",
+ tits:["Como eu produzo conteúdo com IA (meu sistema)","Meu sistema para criar vídeos todo dia","IA escreve, eu gravo: meu processo de conteúdo"],
+ thumb:"MEU SISTEMA",face:"Você apontando para a tela com o sistema",
+ desc:"O processo completo que eu uso para produzir conteúdo: ideia, roteiro com IA, gravação com teleprompter, edição e cortes verticais.\n\n#ia #conteudo #produtividade",
+ tags:"inteligência artificial, criação de conteúdo, roteiro, teleprompter, produtividade, youtube",
+ b:[["0:00","Gancho","Mostrar o sistema.","Este vídeo foi roteirizado, gravado e cortado com *um sistema* que eu montei. Vou te mostrar tudo.","Tela do sistema no celular e no PC.","Gravação de tela limpa."],
+ ["1:00","Ideia","De onde vêm os temas.","Tudo começa numa lista de temas: o que eu *vivo, trabalho e estudo*.","Lista de pautas.","Destaque em vermelho."],
+ ["3:00","Roteiro","IA + minha voz.","A IA monta a estrutura, mas a *fala é minha*: eu ajusto tudo pro meu jeito.","Tela do roteiro em blocos.","Zoom na linha do tempo."],
+ ["5:00","Gravação","Teleprompter.","Na hora de gravar, o *teleprompter* mostra um bloco por vez. Ninguém percebe.","Celular como teleprompter.","Split screen."],
+ ["7:00","Edição e cortes","Do longo para o vertical.","Depois da edição, eu tiro *3 cortes verticais* de cada vídeo longo.","Timeline de edição.","Transição 16:9 → 9:16."],
+ ["9:00","Encerramento","Chamada.","Quer que eu mostre o sistema por dentro? Comenta *SISTEMA*.","Você.","Tela final."]],
+ cuts:[["Esse vídeo foi feito com um sistema","Gancho"],["Eu gravo com teleprompter e ninguém percebe","Gravação"],["1 vídeo longo vira 3 cortes","Edição e cortes"]]},
+{id:"quantica",tema:"Aprendendo",t:"Vou aprender computação quântica do zero (e mostrar tudo)",dur:"5–7 min",
+ tits:["Vou aprender computação quântica do zero (e mostrar tudo)","Aprendendo física quântica com 0 experiência","16 semanas para rodar código num computador quântico"],
+ thumb:"DO ZERO",face:"Você com quadro branco cheio de setas",
+ desc:"Decidi aprender computação quântica do zero e mostrar o processo inteiro aqui. Só material gratuito.\n\n#computacaoquantica #aprendendo",
+ tags:"computação quântica, qubit, aprender, ibm quantum, física quântica",
+ b:[["0:00","Gancho","A meta.","Daqui a *16 semanas* quero rodar um programa num computador quântico. Hoje não sei nem o que é um qubit direito.","Quadro branco.","Contador de dias."],
+ ["0:30","Por quê","Motivação.","Hoje a IBM deixa qualquer pessoa usar computador quântico *de graça*. A barreira é conhecimento.","Tela IBM Quantum.","Texto curto."],
+ ["1:30","O que é","Bit vs qubit.","Bit é 0 ou 1. Qubit segue as regras da física quântica, e *não testa tudo ao mesmo tempo*, como dizem.","Desenho no quadro.","Setas animadas."],
+ ["3:00","Plano","Como vou estudar.","Matemática primeiro, depois o curso da IBM, depois um *projeto real*.","Lista.","Números grandes."],
+ ["4:30","Encerramento","Chamada.","Se quer aprender junto, se inscreve. Comenta: o que você acha que é um computador quântico?","Você.","Tela final."]],
+ cuts:[["Um qubit é só uma seta?","O que é"],["Computador quântico de graça na internet","Por quê"]]}];
+
+/* ======== VÍDEOS VERTICAIS 9:16 (cortes + nativos) ======== */
+const V=[];H.forEach(h=>h.cuts.forEach((c,i)=>V.push({id:h.id+"-c"+i,tema:"Corte · "+h.tema,t:c[0],from:h.t,src:c[1],dur:"30–60 s",
+ b:[["0:00","Gancho","Texto grande + fala.",c[0]+".",""],["0:03","Miolo","Trecho do vídeo longo: "+c[1]+".","[Use o trecho "+c[1]+" do vídeo “"+h.t+"”, só a parte mais forte.]",""],["0:45","Final","Puxa para o longo.","O vídeo completo está no canal. *Comenta* o que você achou.",""]],
+ cap:c[0]+" 👇 Vídeo completo no canal. #"+h.tema.toLowerCase().normalize("NFD").replace(/[^a-z]/g,"")+" #conteudo",thumb:c[0]})));
+V.push(
+ {id:"v-setup60",tema:"Nativo",t:"Meu setup em 60 segundos",dur:"60 s",b:[["0:00","Gancho","Luz acendendo.","Meu setup em *60 segundos*.","Luzes acendendo"],["0:05","Itens","1 item a cada 5 s.","Mesa, cadeira, monitor, PS5, câmera… [nome + 1 motivo de cada].","Macros rápidos"],["0:55","Final","Chamada.","Tour completo no canal.",""]],cap:"Meu setup em 60s. Qual item você tiraria? #setup",thumb:"SETUP EM 60s"},
+ {id:"v-mito",tema:"Nativo",t:"3 mitos sobre recuperação judicial",dur:"45 s",b:[["0:00","Gancho","Afirmação polêmica.","Recuperação judicial *não* é calote.",""],["0:04","Mitos","3 em sequência.","Mito 1: é calote. Mito 2: só empresa grande. Mito 3: é o fim da empresa. *Nenhum é verdade*.",""],["0:40","Final","Chamada.","Quer o vídeo explicando tudo? Comenta RJ.",""]],cap:"3 mitos sobre recuperação judicial. Conteúdo educativo. #direito #empresas",thumb:"NÃO É CALOTE"},
+ {id:"v-nfc",tema:"Nativo",t:"Demonstração da placa NFC",dur:"20 s",b:[["0:00","Gancho","Demonstração direta.","Olha o que acontece quando encosta o celular aqui.","Close da placa"],["0:05","Resultado","Tela de avaliação abrindo.","Pronto. O cliente já está *avaliando sua loja*.",""],["0:15","Final","Chamada.","Quer uma pro seu comércio? Me chama.",""]],cap:"Mais avaliações no Google com um toque. #negocio #comercio",thumb:"UM TOQUE"},
+ {id:"v-bastidor",tema:"Nativo",t:"Como eu gravo com teleprompter no celular",dur:"30 s",b:[["0:00","Gancho","Revela o truque.","Eu não decoro nada. Olha o truque.",""],["0:04","Truque","Mostra o teleprompter.","O texto aparece *um bloco por vez* aqui, e eu só leio olhando pra câmera.","Celular com teleprompter"],["0:25","Final","Chamada.","Quer o sistema? Comenta SISTEMA.",""]],cap:"Meu truque para gravar sem decorar. #conteudo #criador",thumb:"NÃO DECORO NADA"});
+
+const LIST=F==="h"?H:V;
+const STG=[["Ideia","#666"],["Roteiro","#3d7bff"],["Gravado","#ffb800"],["Editado","#8b5cf6"],["Publicado","#22c27a"]];
+let S={};try{S=JSON.parse(localStorage.getItem("orb-cont")||"{}")}catch(e){}
+let db=null,me=null,ok=false,saveT=null;
+const save=()=>{try{localStorage.setItem("orb-cont",JSON.stringify(S))}catch(e){}clearTimeout(saveT);saveT=setTimeout(()=>{if(ok&&db)db.collection("data/users/"+me).doc("conteudo").set(S).catch(()=>{})},600)};
+const toast=t=>{const e=$("toast");e.textContent=t;e.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove("on"),1600)};
+const copy=(t,b)=>{(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>{toast("Copiado");if(b){b.classList.add("ok");b.textContent="Copiado ✓";setTimeout(()=>{b.classList.remove("ok");b.textContent="Copiar"},1400)}}).catch(()=>toast("Selecione o texto para copiar"))};
+let tab="Todos";
+function head(){$("kk").textContent=F==="h"?"Horizontal · 16:9 · YouTube":"Vertical · 9:16 · Shorts, Reels, TikTok";
+ $("hh").textContent=F==="h"?"Vídeos longos":"Cortes e verticais";
+ $("ss").textContent=F==="h"?"Cada pauta tem roteiro em blocos, teleprompter, plano de edição, títulos, thumbnail e descrição prontos.":"Cada vídeo longo vira cortes prontos, mais vídeos verticais nativos. Gancho, fala, legenda e hashtags.";
+ const c=[0,0,0,0,0];LIST.forEach(x=>c[S[x.id]??1]++);
+ $("pipe").innerHTML=STG.map((s,i)=>'<div><b style="color:'+s[1]+'">'+c[i]+'</b><small>'+s[0]+'</small></div>').join("");
+ const tm=["Todos",...new Set(LIST.map(x=>x.tema.split(" · ")[0]))];
+ $("tabs").innerHTML=tm.map(t=>'<button data-t="'+esc(t)+'" class="'+(t===tab?"on":"")+'">'+esc(t)+'</button>').join("");
+ $("estilo").innerHTML='<h2>Estilo de edição da casa</h2><div class="ed">'+STYLE[F].map(x=>'<div><b>'+esc(x[0])+'</b>'+esc(x[1])+'</div>').join("")+'</div>'}
+function list(){const L=LIST.filter(x=>tab==="Todos"||x.tema.split(" · ")[0]===tab);
+ $("list").innerHTML=L.map((x,i)=>{const s=STG[S[x.id]??1];return'<div class="card" data-id="'+x.id+'" style="animation-delay:'+(i*.04)+'s"><span class="fm">'+(F==="h"?"16:9":"9:16")+'</span><div class="th">'+esc(x.tema)+'</div><h3>'+esc(x.t)+'</h3><p>'+esc(x.dur)+' · '+x.b.length+' blocos'+(x.from?' · de “'+esc(x.from)+'”':'')+'</p><div class="mini">'+x.b.map(()=>"<span style='flex:1'></span>").join("")+'</div><span class="st" style="--sc:'+s[1]+'"><i></i>'+s[0]+'</span></div>'}).join("")}
+function render(){head();list()}
+let cur=null;
+function open(id){const x=LIST.find(y=>y.id===id);if(!x)return;cur=x;const st=S[x.id]??1;
+ const blocks=x.b.map((b,i)=>'<div class="blk" id="b'+i+'"><div class="t">'+b[0]+'</div><div><h4>'+esc(b[1])+'</h4><div class="id">'+esc(b[2])+'</div><div class="tags">'+(b[4]?'<span>🎥 '+esc(b[4])+'</span>':'')+(b[5]?'<span class="e">✂ '+esc(b[5])+'</span>':'')+'</div>'+(b[3]?'<div class="say">'+hl(b[3])+'</div><button class="tog" data-tg>Ver a fala ↓</button>':'')+'</div></div>').join("");
+ const tl='<div class="tl">'+x.b.map((b,i)=>'<button data-j="'+i+'" style="flex:1">'+esc(b[1])+'</button>').join("")+'</div>';
+ const pub=F==="h"?[["Título 1",x.tits[0]],["Título 2",x.tits[1]],["Título 3",x.tits[2]],["Descrição",x.desc],["Tags",x.tags]]:[["Legenda",x.cap],["Texto do gancho na tela",x.t]];
+ $("dt").innerHTML='<div class="bar"><button class="bk" id="bk">← Voltar</button><span class="sp"><button class="btn gh" data-cp="'+esc(x.t)+'">Copiar título</button><button class="btn" id="go">▶ Gravar</button></span></div><div class="w">'+
+ '<div class="k">'+esc(x.tema)+' · '+esc(x.dur)+'</div><h1 style="font-size:clamp(26px,5vw,44px)">'+esc(x.t)+'</h1>'+(x.from?'<p class="sub">Corte de “'+esc(x.from)+'” · trecho: '+esc(x.src)+'</p>':'')+
+ '<div class="sec"><h2>Etapa</h2><div class="stages">'+STG.map((s,i)=>'<button data-s="'+i+'" class="'+(i===st?"on":"")+'">'+s[0]+'</button>').join("")+'</div></div>'+
+ '<div class="sec"><h2>Roteiro</h2>'+tl+blocks+'</div>'+
+ '<div class="sec"><h2>Thumbnail</h2><div class="thumb'+(F==="v"?" v":"")+'"><div class="face">'+esc(x.face||"Seu rosto, expressão real")+'</div><div class="tx">'+esc(x.thumb||x.t)+'</div></div><p class="tnote">Rosto real + até 4 palavras + fundo escuro com brilho vermelho. Faça no Canva com esta composição.</p></div>'+
+ (F==="h"&&x.cuts?'<div class="sec"><h2>Cortes verticais deste vídeo</h2><div class="cuts">'+x.cuts.map(c=>'<div class="cut"><small>9:16 · '+esc(c[1])+'</small><div class="hk">'+esc(c[0])+'</div><small>Abra no app Vertical</small></div>').join("")+'</div></div>':'')+
+ '<div class="sec"><h2>Textos para publicar</h2>'+pub.map((p,i)=>'<div class="cp"><div><div class="lb">'+esc(p[0])+'</div><div class="tx">'+esc(p[1])+'</div></div><button class="cpb" data-pi="'+i+'">Copiar</button></div>').join("")+'</div>'+
+ '<div class="sec"><h2>Edição</h2><div class="ed">'+STYLE[F].slice(0,6).map(s=>'<div><b>'+esc(s[0])+'</b>'+esc(s[1])+'</div>').join("")+'</div></div></div>';
+ $("dt").classList.add("on");$("dt").scrollTop=0;cur.pub=pub}
+document.addEventListener("click",e=>{const t=e.target;
+ const tb=t.closest("#tabs button");if(tb){tab=tb.dataset.t;render();return}
+ const c=t.closest(".card");if(c){open(c.dataset.id);return}
+ if(t.closest("#bk")){$("dt").classList.remove("on");render();return}
+ const sg=t.closest("[data-s]");if(sg&&cur){S[cur.id]=+sg.dataset.s;save();[...sg.parentElement.children].forEach(b=>b.classList.toggle("on",b===sg));toast(STG[S[cur.id]][0]);return}
+ const tg=t.closest("[data-tg]");if(tg){const b=tg.closest(".blk");b.classList.toggle("open");tg.textContent=b.classList.contains("open")?"Esconder ↑":"Ver a fala ↓";return}
+ const j=t.closest("[data-j]");if(j){const b=$("b"+j.dataset.j);document.querySelectorAll(".blk").forEach(x=>x.classList.remove("on"));b.classList.add("on","open");b.scrollIntoView({behavior:"smooth",block:"center"});return}
+ const cp=t.closest("[data-cp]");if(cp){copy(cp.dataset.cp);return}
+ const pi=t.closest("[data-pi]");if(pi&&cur){copy(cur.pub[+pi.dataset.pi][1],pi);return}
+ if(t.closest("#go")&&cur){tpOpen(cur);return}});
+/* teleprompter */
+let T=null,ti=0,size=1,t0=0,clk=null;
+function tpOpen(x){T=x.b.filter(b=>b[3]);if(!T.length)return;ti=0;$("tpn2").textContent=x.t;$("tpf").innerHTML=T.map(()=>"<i></i>").join("");$("tp").classList.add("on");t0=Date.now();clearInterval(clk);
+ clk=setInterval(()=>{const s=Math.floor((Date.now()-t0)/1000);$("tpc").textContent=String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0")},500);show()}
+function show(){const b=T[ti];$("tpl").textContent=b[0]+" · "+b[1]+" ("+(ti+1)+"/"+T.length+")";const x=$("tpt");x.innerHTML=hl(b[3]);x.style.fontSize="";x.style.fontSize=parseFloat(getComputedStyle(x).fontSize)*size+"px";x.style.animation="none";x.offsetHeight;x.style.animation="";
+ $("tpa").textContent=b[4]?"🎥 "+b[4]:"";[...$("tpf").children].forEach((e,i)=>e.classList.toggle("d",i<=ti));$("tpnx").textContent=ti===T.length-1?"Finalizar ✓":"Próximo →"}
+const close=()=>{$("tp").classList.remove("on");clearInterval(clk)};
+$("tpnx").onclick=()=>{if(ti<T.length-1){ti++;show()}else{close();if(cur&&(S[cur.id]??1)<2){S[cur.id]=2;save();open(cur.id)}toast("Gravado. Etapa atualizada.")}};
+$("tpp").onclick=()=>{if(ti>0){ti--;show()}};$("tpx").onclick=close;
+$("tpz").onclick=()=>{size=Math.max(.6,size-.15);show()};$("tpZ").onclick=()=>{size=Math.min(1.8,size+.15);show()};
+addEventListener("keydown",e=>{if(!$("tp").classList.contains("on"))return;if(e.key==="ArrowRight"||e.key===" "){e.preventDefault();$("tpnx").click()}if(e.key==="ArrowLeft")$("tpp").click();if(e.key==="Escape")close()});
+render();
+(async()=>{try{const[d,u]=await Promise.all([claude.use("db"),claude.use("user")]);if(!d||!u)return;db=d;me=await u.id();const s=await db.collection("data/users/"+me).doc("conteudo").get();
+ if(s.exists){const R=s.data()||{};for(const k in R)if(!(k in S)||R[k]>S[k])S[k]=R[k]}if(!s.metadata||!s.metadata.fromCache){ok=true;save()}render()}catch(e){}})();
+}
+</script>
+</body>
+</html>
