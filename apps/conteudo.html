@@ -87,6 +87,27 @@ h1{font-size:clamp(30px,6vw,52px);letter-spacing:-.04em;line-height:1;font-weigh
 .cuts{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
 .cut{background:var(--c);border:1px solid var(--l);border-radius:18px;padding:14px;cursor:pointer}
 .cut .hk{font-weight:850;font-size:16px;line-height:1.15;margin:6px 0}.cut small{color:var(--g);font-size:12px}
+.pt-ed{display:grid;gap:8px}
+.pt-row{display:grid;grid-template-columns:1fr 130px 40px;gap:8px}
+.pt-row input{background:var(--c);border:1px solid var(--l);color:#fff;border-radius:12px;padding:12px;font-size:16px;width:100%}
+.pt-row input:focus{outline:none;border-color:var(--a)}
+.pt-row button{border:1px solid var(--l);background:none;border-radius:12px}
+.pt-act{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.stage{position:relative;aspect-ratio:16/9;border-radius:16px;overflow:hidden;border:1px solid var(--l);margin-top:14px;background:linear-gradient(135deg,#1a1c25,#05060a)}
+.stage.chroma{background:#00b140}
+.stage:fullscreen{border-radius:0;border:0;aspect-ratio:auto;width:100vw;height:100vh}
+.pt-card{position:absolute;right:4%;top:50%;transform:translate(30px,-50%);opacity:0;width:min(46%,520px);background:rgba(10,11,16,.86);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.14);border-radius:clamp(10px,1.6vw,20px);padding:clamp(10px,2vw,24px);transition:opacity .45s,transform .45s cubic-bezier(.2,.8,.2,1);font-size:clamp(9px,1.5vw,18px)}
+.stage:fullscreen .pt-card{font-size:2vw}
+.pt-card.on{opacity:1;transform:translate(0,-50%)}
+.pt-card>*{font-size:calc(1em*var(--k,1))}.pt-card{max-height:92%;overflow:hidden}
+.pt-card h5{font:800 1em ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.6);margin-bottom:.6em}
+.pt-li{display:flex;justify-content:space-between;gap:1em;padding:.35em 0;border-bottom:1px solid rgba(255,255,255,.08);font-weight:600}
+.pt-li span:last-child{font-family:ui-monospace,monospace;white-space:nowrap}
+.pt-li.new{animation:ptIn .6s cubic-bezier(.2,.8,.2,1)}
+.pt-li.new span{color:#ff2d3a}
+@keyframes ptIn{from{opacity:0;transform:translateX(18px);background:rgba(255,45,58,.25)}}
+.pt-tot{display:flex;justify-content:space-between;margin-top:.6em;font:900 1.5em system-ui;letter-spacing:-.02em}
+.pt-tot b{color:#ff2d3a;font-family:ui-monospace,monospace}
 /* teleprompter */
 #tp{position:fixed;inset:0;background:#000;z-index:40;display:none;flex-direction:column}
 #tp.on{display:flex}
@@ -136,114 +157,43 @@ v:[["Gancho","A frase mais forte nos primeiros 1,5 s, com texto grande na tela."
 /* ======== VÍDEOS HORIZONTAIS 16:9 ========
    bloco: [tempo, título, ideia, fala (teleprompter, *destaque*), B-roll, edição] */
 const H=[
-{id:"setup",tema:"Setup",t:"MEU SETUP PARA ESTUDAR, FAZER DINHEIRO e JOGAR!",dur:"10–13 min",
- tits:["MEU SETUP PARA ESTUDAR, FAZER DINHEIRO e JOGAR!","Um setup, três vidas: estudo, trabalho e jogo","Tour completo pelo meu setup (2026)"],
- thumb:"MEU SETUP",face:"Você sentado, olhando para o setup aceso",
- desc:"Tour completo pelo setup onde eu estudo, trabalho e jogo. Cada item, por que escolhi e como uso no dia a dia.\n\n[lista dos itens com links]\n\n00:00 Abertura\n00:40 A mesa\n02:00 Estudar\n04:30 Fazer dinheiro\n07:00 Jogar e lives\n09:30 Detalhes que mudam tudo\n11:00 Encerramento\n\n#setup #produtividade #homeoffice",
- tags:"setup, setup gamer, home office, setup para estudar, setup produtividade, ps5, macbook",
- b:[["0:00","Abertura","Plano sem fala, só o setup acendendo.","","Luzes apagadas → acendem em sequência, travelling lento.","Música entra forte, título com fade."],
- ["0:20","Gancho","Por que esse setup é diferente.","Esse setup não é só bonito. É daqui que eu *estudo, trabalho e jogo*. Hoje eu te mostro cada coisa e *por que* ela está aqui.","Você entrando no quadro e sentando.","Caixa ♪ música no canto."],
- ["0:40","A mesa","Base, posição e organização.","Começando pela base: a mesa e a cadeira. Passo *muitas horas* aqui, então isso foi a primeira coisa que eu resolvi.","Macro da mesa, cabos, cadeira.","Texto: item + 1 detalhe."],
- ["2:00","Estudar","Onde e como você estuda.","Aqui é o lado dos estudos. [o que você estuda hoje e como o setup ajuda: tela, caderno, fone].","Caderno, tela com aula, mão escrevendo.","Zoom lento 105%."],
- ["4:30","Fazer dinheiro","O setup como ferramenta de trabalho.","Esse mesmo setup é onde eu *trabalho*: escritório, empresas e criação de conteúdo. [mostre o fluxo real, sem dados de cliente].","Tela do sistema, teclado, câmera.","Borrar qualquer informação sensível."],
- ["7:00","Jogar e lives","PS5, captura e lives.","E quando o dia acaba, o setup vira lazer: *PS5*, monitor e as lives. [como você liga tudo].","Controle, tela do jogo, webcam.","Corte mais rápido, música sobe."],
- ["9:30","Detalhes","Pequenas coisas que fazem diferença.","Os detalhes que ninguém repara, mas que *mudam tudo*: [luz, cabo, suporte, cheiro do café].","Macros em sequência.","Transições whoosh sutis."],
- ["11:00","Encerramento","Chamada para o próximo vídeo.","No próximo vídeo eu conto *como eu conquistei* esse setup, do zero. Se inscreve pra não perder.","Você levantando, luz apagando.","Tela final com vídeo sugerido."]],
- cuts:[["Esse setup é onde eu estudo, trabalho e jogo","Abertura + gancho"],["O detalhe do setup que ninguém repara","Bloco Detalhes"],["De escritório a lives de PS5 no mesmo lugar","Blocos Fazer dinheiro + Jogar"]]},
-{id:"conquista",tema:"História",t:"Como eu conquistei meu setup (do zero)",dur:"10–14 min",
- tits:["Como eu conquistei meu setup (do zero)","Não ganhei nada disso: a história por trás do meu setup","Do zero ao setup dos sonhos: o que ninguém mostra"],
- thumb:"DO ZERO",face:"Foto antiga sua de um lado, setup do outro",
- desc:"A história real por trás do setup: de onde eu vim, o que fiz para pagar cada item e o que aprendi no caminho.\n\n00:00 O começo\n01:30 A primeira peça\n04:00 Trabalho e vendas\n07:00 Os erros\n09:30 O que eu faria diferente\n12:00 Recado final\n\n#historia #empreendedorismo #setup",
- tags:"como montei meu setup, história, empreendedorismo, do zero, vender, renda extra",
- b:[["0:00","Gancho","O contraste antes x agora.","Tudo isso aqui eu *não ganhei*. Cada peça tem uma história, e hoje eu te conto todas.","Corte do setup atual para foto antiga.","Transição suave de cor para preto e branco."],
- ["0:30","O começo","Onde você estava.","[Onde você estava quando começou: estudo, trabalho, primeiro computador].","Fotos antigas, faculdade.","Caixa com ano na tela."],
- ["1:30","A primeira peça","O primeiro item que você comprou com o próprio dinheiro.","A primeira coisa que eu comprei com *o meu dinheiro* foi [item]. E eu paguei assim: [como].","Item em macro.","Texto: valor e mês, se quiser mostrar."],
- ["4:00","Trabalho e vendas","De onde veio o dinheiro.","Advocacia, empresas, *vender mousse na rua*, placas NFC… [o que pagou o quê]. Nada caiu do céu.","Você vendendo, trabalhando.","Montagem rápida com música."],
- ["7:00","Os erros","O que deu errado.","Também errei: [compra errada, dívida, item que não valeu]. Isso me ensinou que *[lição]*.","Você falando, plano fechado.","Sem música, só voz."],
- ["9:30","Faria diferente","Conselho prático.","Se eu começasse hoje, faria três coisas: *um*, [x]; *dois*, [y]; *três*, [z].","Lista na tela.","Números grandes animados."],
- ["12:00","Recado final","Fechamento emocional.","Setup não é sobre equipamento. É sobre *o que você constrói* com ele. Comenta qual vai ser a sua primeira peça.","Plano aberto do setup.","Música volta, fade out."]],
- cuts:[["Nada desse setup caiu do céu","Gancho"],["A primeira coisa que comprei com meu dinheiro","Bloco A primeira peça"],["3 coisas que eu faria diferente","Bloco Faria diferente"]]},
-{id:"rj",tema:"Mercado",t:"O que é recuperação judicial (explicado de um jeito simples)",dur:"8–12 min",
- tits:["O que é recuperação judicial (explicado de um jeito simples)","Por que empresas grandes quebram? Um advogado explica","Recuperação judicial: o que acontece por dentro"],
- thumb:"EMPRESA QUEBROU?",face:"Você sério, de terno, gráfico caindo atrás",
- desc:"Recuperação judicial sem juridiquês: o que é, por que existe, quem ganha e quem perde. Conteúdo educativo, não é consultoria.\n\n00:00 Por que empresas quebram\n01:30 O que é a RJ\n04:00 Como funciona na prática\n07:00 Credores e assembleia\n09:00 Mitos\n10:30 Encerramento\n\n#direito #empresas #recuperacaojudicial",
- tags:"recuperação judicial, falência, direito empresarial, empresas, crédito, advogado explica",
- b:[["0:00","Gancho","Pergunta forte.","Por que uma empresa que fatura *milhões* pede socorro na Justiça? Eu trabalho exatamente com isso, e vou te explicar simples.","Manchetes genéricas borradas.","Zoom lento."],
- ["1:30","O que é","Definição clara.","Recuperação judicial é uma *chance* que a lei dá para a empresa reorganizar as dívidas e continuar funcionando, em vez de fechar.","Você + texto na tela.","Lower third: Lei 11.101/2005."],
- ["4:00","Na prática","Passo a passo resumido.","Na prática: a empresa pede, o juiz analisa, ela apresenta um *plano* de pagamento e os credores votam.","Animação de 4 passos.","Ícones simples, sem emoji."],
- ["7:00","Credores","Assembleia e poder de voto.","Quem decide se o plano passa são os *credores*, na assembleia. É ali que a briga acontece.","Ilustração de mesa redonda.","Cor de destaque nos números."],
- ["9:00","Mitos","3 mitos comuns.","Três mitos: *um*, que RJ é calote; *dois*, que só empresa grande pede; *três*, que é o fim da empresa.","Lista na tela.","Cada mito com um X animado."],
- ["10:30","Encerramento","Aviso e chamada.","Isso é conteúdo educativo, não consultoria. Se quiser uma parte dois sobre *como investidores ganham dinheiro com isso*, comenta.","Você.","Tela final."]],
- cuts:[["Por que empresa que fatura milhões pede socorro?","Gancho + O que é"],["Recuperação judicial não é calote","Bloco Mitos"],["Quem decide o futuro da empresa","Bloco Credores"]]},
-{id:"tech",tema:"Mercado",t:"Como a tecnologia está mudando o mercado de crédito e insolvência",dur:"8–11 min",
- tits:["A tecnologia está mudando o mercado de crédito","Dados que valem milhões: o lado tech da insolvência","Por que eu, advogado, virei sócio de tecnologia"],
- thumb:"DADOS = DINHEIRO",face:"Você com tela de dados atrás",
- desc:"Como dados e automação estão mudando a forma de achar oportunidades em empresas em crise, e por que eu juntei direito e tecnologia.\n\n#tecnologia #direito #dados",
- tags:"legaltech, dados, crédito, insolvência, tecnologia, empreendedorismo",
- b:[["0:00","Gancho","Contraste advogado x tech.","Sou advogado e *sócio de tecnologia*. Parece estranho, mas é aí que está a oportunidade.","Você + código na tela.","Glitch sutil de transição."],
- ["1:00","O problema","Informação espalhada.","Processos de empresas em crise estão *espalhados* por tribunais e diários oficiais. Quem acha primeiro, sai na frente.","Tela de busca genérica.","Borrar dados reais."],
- ["3:00","A solução","Automação e dados.","A ideia é simples: *capturar, organizar e alertar*. O que um analista levaria dias, o sistema faz em minutos.","Diagrama de 3 etapas.","Animação de fluxo."],
- ["6:00","Quem ganha","Investidores, credores, empresas.","Isso ajuda investidor, credor e a própria empresa a *decidir mais rápido*.","Ícones.","Texto curto."],
- ["8:00","Encerramento","Visão de futuro.","Daqui a alguns anos, quem não usar dados nesse mercado *vai ficar para trás*. Comenta se quer ver por dentro.","Você.","Tela final."]],
- cuts:[["Advogado e sócio de tecnologia?","Gancho"],["O que um analista faz em dias, o sistema faz em minutos","Bloco A solução"]]},
-{id:"nfc",tema:"Negócio",t:"Vendo placas NFC para comércios: como funciona o negócio",dur:"8–12 min",
- tits:["Vendo placas NFC para comércios: como funciona","Esse cartão aumenta as avaliações no Google","Um negócio simples que todo comércio precisa"],
- thumb:"+ AVALIAÇÕES",face:"Você segurando a placa NFC perto do celular",
- desc:"Como funciona o meu negócio de placas NFC: o problema que resolve, como vendo e o que aprendi abordando comércios.\n\n#negocio #empreendedorismo #marketing",
- tags:"placa nfc, avaliações google, negócio, empreendedorismo, marketing local",
- b:[["0:00","Gancho","Demonstração.","Encosta o celular aqui e… *pronto*, o cliente já está na página de avaliação.","Close: celular encostando na placa.","Som de clique sutil."],
- ["0:40","O problema","Avaliação vale dinheiro.","Comércio com *poucas avaliações* perde cliente para o vizinho. E pedir avaliação dá vergonha.","Fachadas de lojas.","Números de nota na tela."],
- ["2:30","A solução","Como a placa funciona.","A placa tem NFC e QR code. Um toque e a pessoa já avalia. *Sem app, sem complicação*.","Placa em macro.","Animação do fluxo."],
- ["5:00","Como eu vendo","Prospecção real.","Eu procuro comércios bons com *nota baixa ou poucas avaliações* e mostro a placa funcionando na hora.","Você entrando numa loja (com autorização).","Câmera na mão."],
- ["8:00","Números e lições","O que funciona.","O que mais funcionou foi [x]. O que não funcionou: [y].","Você.","Lista animada."],
- ["10:00","Encerramento","Chamada.","Se você tem um comércio, comenta que eu te mostro como funciona.","Placa + logo.","Tela final."]],
- cuts:[["Encosta o celular e pronto","Gancho"],["Poucas avaliações estão te custando clientes","O problema"],["Como eu escolho quais lojas abordar","Como eu vendo"]]},
-{id:"dia",tema:"Rotina",t:"Um dia comigo: advogado, empresário e criador de conteúdo",dur:"10–14 min",
- tits:["Um dia comigo: advogado, empresário e criador","24 horas de um advogado que também vende na rua","Minha rotina real (sem romantizar)"],
- thumb:"UM DIA COMIGO",face:"Você andando na rua, olhando para a câmera",
- desc:"Um dia real da minha rotina: escritório, empresas, vendas na rua, estudo e conteúdo. Sem romantizar.\n\n#rotina #produtividade #vlog",
- tags:"rotina, dia na vida, produtividade, empreendedor, advogado, vlog",
- b:[["0:00","Gancho","Promessa do vídeo.","Hoje você vai ver *um dia inteiro* comigo, do escritório até a venda na rua.","Montagem rápida do dia.","Contador de hora no canto."],
- ["0:40","Manhã","Acordar, treino, foco.","[Como começa seu dia: hora, treino, primeiro bloco de trabalho].","Café, academia.","Timelapse."],
- ["3:00","Trabalho","Escritório e empresas.","Agora é o *trabalho sério*. [O que você decide hoje, sem expor clientes].","Mesa, tela borrada.","Borrar dados."],
- ["6:00","Rua","Vendas e pessoas.","De tarde eu vou pra rua. [vendas, conversas, networking].","Câmera na mão, rua.","Áudio ambiente."],
- ["9:00","Noite","Estudo e conteúdo.","À noite: estudo e *gravo conteúdo*. Inclusive este vídeo.","Setup aceso.","Música calma."],
- ["11:30","Reflexão","Lição do dia.","A lição de hoje: *[1 frase]*. Comenta o que você achou da rotina.","Você.","Fade out."]],
- cuts:[["Advogado de manhã, vendedor de tarde","Gancho + Rua"],["Minha rotina sem romantizar","Reflexão"]]},
-{id:"conteudo",tema:"Processo",t:"Como eu produzo conteúdo com IA (meu sistema completo)",dur:"9–12 min",
- tits:["Como eu produzo conteúdo com IA (meu sistema)","Meu sistema para criar vídeos todo dia","IA escreve, eu gravo: meu processo de conteúdo"],
- thumb:"MEU SISTEMA",face:"Você apontando para a tela com o sistema",
- desc:"O processo completo que eu uso para produzir conteúdo: ideia, roteiro com IA, gravação com teleprompter, edição e cortes verticais.\n\n#ia #conteudo #produtividade",
- tags:"inteligência artificial, criação de conteúdo, roteiro, teleprompter, produtividade, youtube",
- b:[["0:00","Gancho","Mostrar o sistema.","Este vídeo foi roteirizado, gravado e cortado com *um sistema* que eu montei. Vou te mostrar tudo.","Tela do sistema no celular e no PC.","Gravação de tela limpa."],
- ["1:00","Ideia","De onde vêm os temas.","Tudo começa numa lista de temas: o que eu *vivo, trabalho e estudo*.","Lista de pautas.","Destaque em vermelho."],
- ["3:00","Roteiro","IA + minha voz.","A IA monta a estrutura, mas a *fala é minha*: eu ajusto tudo pro meu jeito.","Tela do roteiro em blocos.","Zoom na linha do tempo."],
- ["5:00","Gravação","Teleprompter.","Na hora de gravar, o *teleprompter* mostra um bloco por vez. Ninguém percebe.","Celular como teleprompter.","Split screen."],
- ["7:00","Edição e cortes","Do longo para o vertical.","Depois da edição, eu tiro *3 cortes verticais* de cada vídeo longo.","Timeline de edição.","Transição 16:9 → 9:16."],
- ["9:00","Encerramento","Chamada.","Quer que eu mostre o sistema por dentro? Comenta *SISTEMA*.","Você.","Tela final."]],
- cuts:[["Esse vídeo foi feito com um sistema","Gancho"],["Eu gravo com teleprompter e ninguém percebe","Gravação"],["1 vídeo longo vira 3 cortes","Edição e cortes"]]},
-{id:"quantica",tema:"Aprendendo",t:"Vou aprender computação quântica do zero (e mostrar tudo)",dur:"5–7 min",
- tits:["Vou aprender computação quântica do zero (e mostrar tudo)","Aprendendo física quântica com 0 experiência","16 semanas para rodar código num computador quântico"],
- thumb:"DO ZERO",face:"Você com quadro branco cheio de setas",
- desc:"Decidi aprender computação quântica do zero e mostrar o processo inteiro aqui. Só material gratuito.\n\n#computacaoquantica #aprendendo",
- tags:"computação quântica, qubit, aprender, ibm quantum, física quântica",
- b:[["0:00","Gancho","A meta.","Daqui a *16 semanas* quero rodar um programa num computador quântico. Hoje não sei nem o que é um qubit direito.","Quadro branco.","Contador de dias."],
- ["0:30","Por quê","Motivação.","Hoje a IBM deixa qualquer pessoa usar computador quântico *de graça*. A barreira é conhecimento.","Tela IBM Quantum.","Texto curto."],
- ["1:30","O que é","Bit vs qubit.","Bit é 0 ou 1. Qubit segue as regras da física quântica, e *não testa tudo ao mesmo tempo*, como dizem.","Desenho no quadro.","Setas animadas."],
- ["3:00","Plano","Como vou estudar.","Matemática primeiro, depois o curso da IBM, depois um *projeto real*.","Lista.","Números grandes."],
- ["4:30","Encerramento","Chamada.","Se quer aprender junto, se inscreve. Comenta: o que você acha que é um computador quântico?","Você.","Tela final."]],
- cuts:[["Um qubit é só uma seta?","O que é"],["Computador quântico de graça na internet","Por quê"]]}];
+{id:"setup",tema:"Setup + dinheiro",t:"COMO EU USO MEU SETUP PARA FAZER DINHEIRO, ESTUDAR E JOGAR",dur:"12–15 min",
+ tits:["COMO EU USO MEU SETUP PARA FAZER DINHEIRO, ESTUDAR E JOGAR","Meu setup é uma máquina de fazer dinheiro (IA + automação)","O setup que trabalha por mim: IA, automações e funil"],
+ thumb:"MEU SETUP FAZ DINHEIRO",face:"Você na cadeira, setup aceso, tela com um funil desenhado",
+ desc:"Como eu uso o mesmo setup para fazer dinheiro na internet, estudar e jogar. Mostro a oportunidade com IA, automações e ofertas com funil completo, e como cada parte do setup entra nisso.\n\nResultados variam: não é promessa de ganho.\n\n00:00 A oportunidade\n01:00 O setup em 60 segundos\n02:30 Por que agora (IA)\n04:30 Automações que trabalham por mim\n07:00 Oferta e funil completo\n10:00 Estudar\n11:30 Jogar e descansar\n13:00 Como começar hoje\n\n#setup #ia #automacao #rendaonline",
+ tags:"setup, ganhar dinheiro na internet, inteligência artificial, automação, funil de vendas, oferta, produtividade, setup 2027",
+ b:[["0:00","Gancho","A oportunidade em uma frase.","Esse setup não é só pra jogar. É daqui que eu *faço dinheiro na internet*, estudo e ainda jogo. E a maior oportunidade que eu já vi está acontecendo *agora*.","Luzes acendendo, você sentando.","Música entra forte, título com fade, caixa ♪ no canto."],
+ ["0:40","Promessa","O que a pessoa vai levar.","Neste vídeo eu te mostro *como* cada parte desse setup vira ferramenta de trabalho, e o caminho que eu usaria pra começar do zero hoje.","Plano aberto do setup.","Lista de capítulos na tela."],
+ ["1:00","Setup em 60 s","Tour rápido, um item por vez.","Rapidinho, o que tem aqui: [monitor], [computador/MacBook], [câmera], [microfone], [PS5], [cadeira]. Cada um tem *uma função* no meu dia.","Macros rápidos, 1 item a cada 5 s.","Nome do item entra com fade + leve subida."],
+ ["2:30","Por que agora","A janela da IA.","A inteligência artificial fez uma coisa que nunca existiu: uma pessoa sozinha com um computador agora faz o trabalho de *uma equipe*. Escrever, criar imagem, vídeo, atender cliente.","Tela com IA escrevendo, gerando imagem.","Zoom lento 105%, texto: UMA PESSOA = UMA EQUIPE."],
+ ["4:30","Automações","O que roda sozinho.","Aqui no setup eu monto *automações*: quando alguém se interessa, recebe mensagem, conteúdo e oferta sem eu precisar estar online. [mostre um fluxo real seu, sem dados de cliente].","Tela de fluxo de automação.","Borrar dados. Linhas do fluxo acendendo em sequência."],
+ ["7:00","Oferta e funil","O caminho completo da venda.","Dinheiro na internet não é sorte, é *funil*: conteúdo atrai, isca captura, oferta vende, pós-venda faz voltar. Deixa eu desenhar.","Você desenhando o funil no quadro ou tela.","Funil animado em 4 camadas: Conteúdo → Captura → Oferta → Pós-venda."],
+ ["8:30","Exemplo real","Um funil seu, por dentro.","Um exemplo meu: [produto, ex.: placas NFC ou serviço]. O conteúdo leva pra [página], a pessoa [ação], e a oferta é [oferta]. *Simples assim*.","Tela da página e do checkout (borrada).","Setas ligando cada etapa."],
+ ["10:00","Estudar","O mesmo setup para aprender.","O mesmo lugar que vende também é onde eu *estudo*: [o que você estuda]. Quem aprende rápido ganha mais nessa fase.","Caderno, aula na tela.","Luz mais quente, música mais calma."],
+ ["11:30","Jogar","Descanso faz parte.","E quando acaba, o setup vira *lazer*: PS5, lives e descanso. Sem isso ninguém aguenta o ritmo.","Controle, tela do jogo.","Corte mais rápido, música sobe."],
+ ["13:00","Comece hoje","3 passos práticos.","Se eu começasse hoje: *um*, escolha um problema que você sabe resolver; *dois*, use IA pra criar o conteúdo e a oferta; *três*, automatize o atendimento. Comenta *FUNIL* que eu mostro o meu por dentro.","Você olhando pra câmera.","Números grandes 1-2-3 animados, tela final."]],
+ cuts:[["Esse setup faz dinheiro, não só joga","Gancho"],["Uma pessoa com IA = uma equipe inteira","Por que agora"],["Dinheiro na internet não é sorte, é funil","Oferta e funil"],["3 passos que eu faria se começasse hoje","Comece hoje"]]},
+{id:"upgrade",tema:"Unboxing",t:"ATUALIZEI MEU SETUP PARA 2027 (para fazer dinheiro)",dur:"12–16 min",price:true,
+ tits:["ATUALIZEI MEU SETUP PARA 2027 (para fazer dinheiro)","Quanto custa meu setup completo em 2027?","Unboxing: o upgrade do setup que vai pagar ele mesmo"],
+ thumb:"SETUP 2027 R$ ???",face:"Você abrindo uma caixa, tabela de preço borrada ao lado",
+ desc:"Unboxing dos periféricos novos e o valor de cada item do setup, até o total. Tudo pensado para produzir conteúdo e fazer dinheiro em 2027.\n\n[lista dos itens com links]\n\n00:00 Quanto custou tudo isso?\n00:40 Unboxing 1\n03:00 Unboxing 2\n05:30 Unboxing 3\n08:00 O resto do setup\n11:00 Valor final\n12:30 Vale a pena?\n\n#setup #setup2027 #unboxing",
+ tags:"setup 2027, unboxing, quanto custa meu setup, periféricos, setup para fazer dinheiro, home office",
+ b:[["0:00","Gancho","Pergunta do valor.","Quanto custa um setup pra *fazer dinheiro na internet* em 2027? Hoje eu abro os periféricos novos e somo *item por item*, até o valor final.","Caixas fechadas em cima da mesa.","Tabela vazia aparece por 2 s com TOTAL R$ 0."],
+ ["0:40","Unboxing 1","Primeiro periférico novo.","Começando por esse aqui: [item 1]. Comprei porque [motivo ligado a trabalho/conteúdo]. Paguei *[R$ valor]*.","Abrindo a caixa, macro do produto.","TABELA: entra [item 1] + valor; total sobe animado; some depois de 3 s."],
+ ["3:00","Unboxing 2","Segundo periférico.","Agora o [item 2]. Esse muda [o que melhora]. Valor: *[R$ valor]*.","Unboxing em plano fechado.","TABELA: + [item 2]; total atualiza."],
+ ["5:30","Unboxing 3","Terceiro periférico.","E o [item 3], que eu queria há tempo. Saiu por *[R$ valor]*.","Unboxing + teste rápido.","TABELA: + [item 3]; total atualiza."],
+ ["8:00","O resto do setup","Itens que já tinha.","Agora o que já estava aqui: [monitor] *[R$]*, [computador] *[R$]*, [cadeira] *[R$]*, [PS5] *[R$]*…","Macro de cada item enquanto fala.","TABELA: cada item entra quando você fala o preço; aparece 3 s e some."],
+ ["11:00","Valor final","O total.","Somando tudo… o setup completo ficou em *[R$ TOTAL]*.","Plano aberto do setup aceso.","TABELA completa na tela por 5 s, TOTAL em destaque vermelho com contador subindo."],
+ ["12:30","Vale a pena?","Retorno do investimento.","Parece muito? Esse setup é ferramenta de trabalho: [quanto ele já te ajudou a ganhar ou economizar]. A ideia é que ele *se pague*. Comenta qual item você compraria primeiro.","Você olhando pra câmera.","Tela final com o vídeo 'Como eu uso meu setup para fazer dinheiro'."]],
+ cuts:[["Quanto custa um setup para fazer dinheiro em 2027?","Gancho + Valor final"],["Abri o periférico novo e…","Unboxing 1"],["O valor final me assustou","Valor final"],["Esse setup se paga sozinho?","Vale a pena?"]]}];
 
 /* ======== VÍDEOS VERTICAIS 9:16 (cortes + nativos) ======== */
 const V=[];H.forEach(h=>h.cuts.forEach((c,i)=>V.push({id:h.id+"-c"+i,tema:"Corte · "+h.tema,t:c[0],from:h.t,src:c[1],dur:"30–60 s",
- b:[["0:00","Gancho","Texto grande + fala.",c[0]+".",""],["0:03","Miolo","Trecho do vídeo longo: "+c[1]+".","[Use o trecho "+c[1]+" do vídeo “"+h.t+"”, só a parte mais forte.]",""],["0:45","Final","Puxa para o longo.","O vídeo completo está no canal. *Comenta* o que você achou.",""]],
- cap:c[0]+" 👇 Vídeo completo no canal. #"+h.tema.toLowerCase().normalize("NFD").replace(/[^a-z]/g,"")+" #conteudo",thumb:c[0]})));
+ b:[["0:00","Gancho","Texto grande + fala.",c[0]+".",""],["0:03","Miolo","Trecho do vídeo longo: "+c[1]+".","[Use o trecho "+c[1]+" do vídeo \u201c"+h.t+"\u201d, só a parte mais forte.]",""],["0:45","Final","Puxa para o longo.","O vídeo completo está no canal. *Comenta* o que você achou.",""]],
+ cap:c[0]+" 👇 Vídeo completo no canal. #setup #setup2027 #ia",thumb:c[0]})));
 V.push(
- {id:"v-setup60",tema:"Nativo",t:"Meu setup em 60 segundos",dur:"60 s",b:[["0:00","Gancho","Luz acendendo.","Meu setup em *60 segundos*.","Luzes acendendo"],["0:05","Itens","1 item a cada 5 s.","Mesa, cadeira, monitor, PS5, câmera… [nome + 1 motivo de cada].","Macros rápidos"],["0:55","Final","Chamada.","Tour completo no canal.",""]],cap:"Meu setup em 60s. Qual item você tiraria? #setup",thumb:"SETUP EM 60s"},
- {id:"v-mito",tema:"Nativo",t:"3 mitos sobre recuperação judicial",dur:"45 s",b:[["0:00","Gancho","Afirmação polêmica.","Recuperação judicial *não* é calote.",""],["0:04","Mitos","3 em sequência.","Mito 1: é calote. Mito 2: só empresa grande. Mito 3: é o fim da empresa. *Nenhum é verdade*.",""],["0:40","Final","Chamada.","Quer o vídeo explicando tudo? Comenta RJ.",""]],cap:"3 mitos sobre recuperação judicial. Conteúdo educativo. #direito #empresas",thumb:"NÃO É CALOTE"},
- {id:"v-nfc",tema:"Nativo",t:"Demonstração da placa NFC",dur:"20 s",b:[["0:00","Gancho","Demonstração direta.","Olha o que acontece quando encosta o celular aqui.","Close da placa"],["0:05","Resultado","Tela de avaliação abrindo.","Pronto. O cliente já está *avaliando sua loja*.",""],["0:15","Final","Chamada.","Quer uma pro seu comércio? Me chama.",""]],cap:"Mais avaliações no Google com um toque. #negocio #comercio",thumb:"UM TOQUE"},
- {id:"v-bastidor",tema:"Nativo",t:"Como eu gravo com teleprompter no celular",dur:"30 s",b:[["0:00","Gancho","Revela o truque.","Eu não decoro nada. Olha o truque.",""],["0:04","Truque","Mostra o teleprompter.","O texto aparece *um bloco por vez* aqui, e eu só leio olhando pra câmera.","Celular com teleprompter"],["0:25","Final","Chamada.","Quer o sistema? Comenta SISTEMA.",""]],cap:"Meu truque para gravar sem decorar. #conteudo #criador",thumb:"NÃO DECORO NADA"});
-
+ {id:"v-setup60",tema:"Nativo",t:"Meu setup em 60 segundos",dur:"60 s",b:[["0:00","Gancho","Luz acendendo.","Meu setup *pra fazer dinheiro* em 60 segundos.","Luzes acendendo"],["0:05","Itens","1 item a cada 5 s.","[Item] pra [função]… [item] pra [função]… [nome + 1 motivo de cada].","Macros rápidos"],["0:55","Final","Chamada.","Como eu uso cada um: vídeo completo no canal.",""]],cap:"Meu setup para fazer dinheiro em 60s. Qual item você tiraria? #setup #setup2027",thumb:"SETUP EM 60s"},
+ {id:"v-total",tema:"Nativo",t:"Quanto custou meu setup inteiro",dur:"40 s",b:[["0:00","Gancho","Pergunta direta.","Quanto custou meu setup *inteiro*?",""],["0:03","Soma","Tabela subindo item a item.","[item] [R$]… [item] [R$]… total: *[R$ TOTAL]*.","Tabela animada de preços"],["0:35","Final","Chamada.","Valeu a pena? Comenta.",""]],cap:"Quanto custou meu setup inteiro em 2027? 👇 #setup #unboxing",thumb:"R$ ???"});
 const LIST=F==="h"?H:V;
 const STG=[["Ideia","#666"],["Roteiro","#3d7bff"],["Gravado","#ffb800"],["Editado","#8b5cf6"],["Publicado","#22c27a"]];
 let S={};try{S=JSON.parse(localStorage.getItem("orb-cont")||"{}")}catch(e){}
@@ -272,11 +222,11 @@ function open(id){const x=LIST.find(y=>y.id===id);if(!x)return;cur=x;const st=S[
  '<div class="k">'+esc(x.tema)+' · '+esc(x.dur)+'</div><h1 style="font-size:clamp(26px,5vw,44px)">'+esc(x.t)+'</h1>'+(x.from?'<p class="sub">Corte de “'+esc(x.from)+'” · trecho: '+esc(x.src)+'</p>':'')+
  '<div class="sec"><h2>Etapa</h2><div class="stages">'+STG.map((s,i)=>'<button data-s="'+i+'" class="'+(i===st?"on":"")+'">'+s[0]+'</button>').join("")+'</div></div>'+
  '<div class="sec"><h2>Roteiro</h2>'+tl+blocks+'</div>'+
- '<div class="sec"><h2>Thumbnail</h2><div class="thumb'+(F==="v"?" v":"")+'"><div class="face">'+esc(x.face||"Seu rosto, expressão real")+'</div><div class="tx">'+esc(x.thumb||x.t)+'</div></div><p class="tnote">Rosto real + até 4 palavras + fundo escuro com brilho vermelho. Faça no Canva com esta composição.</p></div>'+
+ (x.price?'<div class="sec"><h2>Tabela de preços animada</h2><p class="tnote" style="margin:0 0 10px">Preencha os itens na ordem em que você fala no vídeo. Toque em Tocar para ver a animação; use o fundo verde e a tela cheia para gravar e recortar no editor.</p><div class="pt-ed" id="ptEd"></div><div class="pt-act"><button class="btn gh" id="ptAdd">+ Item</button><button class="btn" id="ptPlay">▶ Tocar</button><button class="btn gh" id="ptChroma">Fundo verde</button><button class="btn gh" id="ptFull">Tela cheia</button></div><div class="stage" id="ptStage"><div class="pt-card" id="ptCard"></div></div></div>':'')+'<div class="sec"><h2>Thumbnail</h2><div class="thumb'+(F==="v"?" v":"")+'"><div class="face">'+esc(x.face||"Seu rosto, expressão real")+'</div><div class="tx">'+esc(x.thumb||x.t)+'</div></div><p class="tnote">Rosto real + até 4 palavras + fundo escuro com brilho vermelho. Faça no Canva com esta composição.</p></div>'+
  (F==="h"&&x.cuts?'<div class="sec"><h2>Cortes verticais deste vídeo</h2><div class="cuts">'+x.cuts.map(c=>'<div class="cut"><small>9:16 · '+esc(c[1])+'</small><div class="hk">'+esc(c[0])+'</div><small>Abra no app Vertical</small></div>').join("")+'</div></div>':'')+
  '<div class="sec"><h2>Textos para publicar</h2>'+pub.map((p,i)=>'<div class="cp"><div><div class="lb">'+esc(p[0])+'</div><div class="tx">'+esc(p[1])+'</div></div><button class="cpb" data-pi="'+i+'">Copiar</button></div>').join("")+'</div>'+
  '<div class="sec"><h2>Edição</h2><div class="ed">'+STYLE[F].slice(0,6).map(s=>'<div><b>'+esc(s[0])+'</b>'+esc(s[1])+'</div>').join("")+'</div></div></div>';
- $("dt").classList.add("on");$("dt").scrollTop=0;cur.pub=pub}
+ $("dt").classList.add("on");$("dt").scrollTop=0;cur.pub=pub;if(x.price)ptInit()}
 document.addEventListener("click",e=>{const t=e.target;
  const tb=t.closest("#tabs button");if(tb){tab=tb.dataset.t;render();return}
  const c=t.closest(".card");if(c){open(c.dataset.id);return}
@@ -287,6 +237,26 @@ document.addEventListener("click",e=>{const t=e.target;
  const cp=t.closest("[data-cp]");if(cp){copy(cp.dataset.cp);return}
  const pi=t.closest("[data-pi]");if(pi&&cur){copy(cur.pub[+pi.dataset.pi][1],pi);return}
  if(t.closest("#go")&&cur){tpOpen(cur);return}});
+
+/* tabela de preços animada */
+const brl=v=>"R$ "+Number(v||0).toLocaleString("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:2});
+const num=t=>{t=String(t||"").replace(/[^0-9,.-]/g,"");if(t.includes(","))t=t.replace(/\./g,"").replace(",",".");return parseFloat(t)||0};
+function ptRows(){if(!Array.isArray(S.price))S.price=[["Periférico novo 1",""],["Periférico novo 2",""],["Periférico novo 3",""],["Monitor",""],["Computador",""],["Cadeira",""]];return S.price}
+function ptInit(){const R=ptRows();$("ptEd").innerHTML=R.map((r,i)=>'<div class="pt-row"><input data-pi2="'+i+'" data-k="0" value="'+esc(r[0])+'" placeholder="Item"><input data-pi2="'+i+'" data-k="1" value="'+esc(r[1])+'" placeholder="R$ 0,00" inputmode="decimal"><button data-rm="'+i+'" aria-label="Remover">✕</button></div>').join("");ptDraw(R.length,-1)}
+function ptDraw(n,neu){const R=ptRows().slice(0,n);let tot=0;R.forEach(r=>tot+=num(r[1]));$("ptCard").style.setProperty("--k",Math.min(1,7/Math.max(n,1)));
+ $("ptCard").innerHTML='<h5>Setup 2027</h5>'+R.map((r,i)=>'<div class="pt-li'+(i===neu?" new":"")+'"><span>'+esc(r[0]||"Item")+'</span><span>'+brl(num(r[1]))+'</span></div>').join("")+'<div class="pt-tot"><span>Total</span><b id="ptT">'+brl(tot)+'</b></div>';return tot}
+function ptCount(from,to){const el=$("ptT"),t0=performance.now();const f=t=>{const p=Math.min(1,(t-t0)/900);el.textContent=brl(from+(to-from)*(1-Math.pow(1-p,3)));if(p<1)requestAnimationFrame(f)};requestAnimationFrame(f)}
+let ptRun=0;
+async function ptPlay(){const id=++ptRun,R=ptRows(),card=$("ptCard"),w=ms=>new Promise(r=>setTimeout(r,ms));let prev=0;card.classList.remove("on");await w(400);
+ for(let i=0;i<R.length;i++){if(id!==ptRun)return;const tot=ptDraw(i+1,i);ptCount(prev,tot);prev=tot;card.classList.add("on");await w(3000);if(id!==ptRun)return;card.classList.remove("on");await w(900)}
+ ptDraw(R.length,-1);card.classList.add("on");ptCount(0,prev);await w(5000);if(id===ptRun)card.classList.remove("on")}
+document.addEventListener("input",e=>{const t=e.target;if(t.dataset.pi2===undefined)return;ptRows()[+t.dataset.pi2][+t.dataset.k]=t.value;save();ptDraw(ptRows().length,-1);$("ptCard").classList.add("on")});
+document.addEventListener("click",e=>{const t=e.target;
+ if(t.closest("#ptAdd")){ptRows().push(["",""]);save();ptInit();return}
+ const rm=t.closest("[data-rm]");if(rm){ptRows().splice(+rm.dataset.rm,1);save();ptInit();return}
+ if(t.closest("#ptPlay")){ptPlay();return}
+ if(t.closest("#ptChroma")){$("ptStage").classList.toggle("chroma");return}
+ if(t.closest("#ptFull")){const st=$("ptStage");(st.requestFullscreen?st.requestFullscreen():Promise.reject()).then(()=>setTimeout(ptPlay,600)).catch(()=>toast("Tela cheia indisponível aqui"));return}});
 /* teleprompter */
 let T=null,ti=0,size=1,t0=0,clk=null;
 function tpOpen(x){T=x.b.filter(b=>b[3]);if(!T.length)return;ti=0;$("tpn2").textContent=x.t;$("tpf").innerHTML=T.map(()=>"<i></i>").join("");$("tp").classList.add("on");t0=Date.now();clearInterval(clk);
@@ -300,7 +270,7 @@ $("tpz").onclick=()=>{size=Math.max(.6,size-.15);show()};$("tpZ").onclick=()=>{s
 addEventListener("keydown",e=>{if(!$("tp").classList.contains("on"))return;if(e.key==="ArrowRight"||e.key===" "){e.preventDefault();$("tpnx").click()}if(e.key==="ArrowLeft")$("tpp").click();if(e.key==="Escape")close()});
 render();
 (async()=>{try{const[d,u]=await Promise.all([claude.use("db"),claude.use("user")]);if(!d||!u)return;db=d;me=await u.id();const s=await db.collection("data/users/"+me).doc("conteudo").get();
- if(s.exists){const R=s.data()||{};for(const k in R)if(!(k in S)||R[k]>S[k])S[k]=R[k]}if(!s.metadata||!s.metadata.fromCache){ok=true;save()}render()}catch(e){}})();
+ if(s.exists){const R=s.data()||{};for(const k in R){if(k==="price"){if(!Array.isArray(S.price))S.price=R.price}else if(!(k in S)||R[k]>S[k])S[k]=R[k]}}if(!s.metadata||!s.metadata.fromCache){ok=true;save()}render()}catch(e){}})();
 }
 </script>
 </body>

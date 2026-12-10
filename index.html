@@ -7,9 +7,9 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Órbita">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
-<script src="config.js?v=6"></script>
+<script src="config.js?v=7"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4/dist/umd/supabase.min.js"></script>
-<script src="lib/sync.js?v=6"></script>
+<script src="lib/sync.js?v=7"></script>
 <script>if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))</script>
 
 <meta charset="utf-8">
@@ -676,7 +676,7 @@ const ART=(id,p)=>{const g=(a,b,n="g")=>'<defs><linearGradient id="'+p+n+'" x1="
  agenda:bg("#4a4a4a","#111")+'<rect x="18" y="22" width="64" height="60" rx="10" fill="#fff"/><path d="M18 32a10 10 0 0 1 10-10h44a10 10 0 0 1 10 10v8H18z" fill="#d7191f"/><rect x="32" y="15" width="5" height="14" rx="2.5" fill="#fff"/><rect x="63" y="15" width="5" height="14" rx="2.5" fill="#fff"/><text x="50" y="72" text-anchor="middle" font-family="system-ui,sans-serif" font-size="27" font-weight="900" fill="#111">'+new Date().getDate()+'</text>'};
  return '<svg viewBox="0 0 100 100" width="100%" height="100%" aria-hidden="true">'+S[id]+'</svg>'};
 const A=[
- {id:"h169",e:"🎬",nm:"Horizontal",c:"#ff2d3a",k:"YouTube · 16:9",d:"Vídeos longos: roteiro em blocos, teleprompter, edição, títulos, thumbnail e descrição prontos.",src:"apps/conteudo.html?f=h"},
+ {id:"h169",e:"🎬",nm:"Horizontal",c:"#ff2d3a",k:"YouTube · 16:9",d:"2 vídeos longos: setup para fazer dinheiro e o upgrade 2027 com tabela de preços animada.",src:"apps/conteudo.html?f=h"},
  {id:"v916",e:"📱",nm:"Vertical",c:"#8b5cf6",k:"Shorts · Reels · TikTok · 9:16",d:"Cortes dos vídeos longos e verticais nativos: gancho, fala, legenda e hashtags.",src:"apps/conteudo.html?f=v"}];
 const R={3:[["05:50","Acordar"],["06:00","Oração e leitura"],["06:20","Café leve"],["06:40","Academia + cardio"],["08:05","Banho e se arrumar"],["08:45","Planejar o dia"],["09:00","Escritório: bloco profundo"],["11:30","Retornos"],["11:50","Quântica relâmpago"],["12:00","Almoço"],["12:45","Família"],["13:00","Lastro"],["14:30","Preparar mousses"],["15:30","Vender mousse"],["18:00","Fechar o caixa"],["18:15","Comprar ingredientes"],["18:25","Banho e descanso"],["19:00","Jantar em família"],["19:45","Namorada"],["20:45","Estudo quântico"],["21:45","Gravar o conteúdo"],["22:15","Revisar o dia"],["22:30","Leitura"],["22:45","Dormir"]],
 4:[["05:50","Acordar"],["06:00","Oração e leitura"],["06:20","Café leve"],["06:40","Academia + cardio"],["08:05","Banho e se arrumar"],["08:45","Planejar o dia"],["09:00","Escritório: bloco profundo"],["11:30","Retornos"],["11:50","Quântica relâmpago"],["12:00","Almoço"],["12:30","Fazer os mousses"],["15:30","Vender mousse"],["18:00","Fechar o caixa"],["18:15","Família"],["18:25","Banho e descanso"],["19:00","Jantar em família"],["19:45","Namorada"],["20:45","Estudo quântico"],["21:45","Vortus"],["22:15","Revisar o dia"],["22:30","Leitura"],["22:45","Dormir"]],
@@ -689,7 +689,7 @@ const COLS=["#ff2d3a","#ff8a00","#ffc400","#22c27a","#00b3ff","#3d7bff","#8b5cf6
 function applyPF(){const h=$("hb");h.style.setProperty("--a",PF.cor);h.style.setProperty("--hc",(A[sel]||{}).c||PF.cor);
  const av=$("oAv");if(PF.foto){av.style.backgroundImage="url("+PF.foto+")";av.textContent=""}else{av.style.backgroundImage="";av.style.background="linear-gradient(135deg,"+PF.cor+",#ff8a3d)";av.textContent=(NAME||"·").charAt(0).toUpperCase()}}
 let CT=null;const cont=()=>{if(CT)return CT;try{return JSON.parse(localStorage.getItem("orb-cont")||"{}")}catch(e){return{}}};
-const HIDS=["setup","conquista","rj","tech","nfc","dia","conteudo","quantica"],HT={setup:"Meu setup para estudar, fazer dinheiro e jogar",conquista:"Como eu conquistei meu setup",rj:"O que é recuperação judicial",tech:"Tecnologia no mercado de crédito",nfc:"Vendo placas NFC para comércios",dia:"Um dia comigo",conteudo:"Como eu produzo conteúdo com IA",quantica:"Aprendendo computação quântica"};
+const HIDS=["setup","upgrade"],HT={setup:"Como eu uso meu setup para fazer dinheiro, estudar e jogar",upgrade:"Atualizei meu setup para 2027 (para fazer dinheiro)"};
 let HP=null;const hubPts=()=>{if(HP)return HP;try{const l=JSON.parse(localStorage.getItem("cjc-pts")||"null");if(l&&l.days)return l}catch(e){}return{days:{}}};
 const LV=[[0,"Iniciante"],[30,"Bronze"],[100,"Prata"],[250,"Ouro"],[500,"Diamante"],[1000,"Mestre"],[2000,"Quântico"]];
 const lvl=t=>{let i=0;LV.forEach((l,j)=>{if(t>=l[0])i=j});return LV[i][1]};
@@ -711,7 +711,7 @@ let sel=0;try{sel=+sessionStorage.getItem("hb-sel")||0}catch(e){}if(!A[sel])sel=
 const row=$("hbRow");
 row.innerHTML=A.map((a,i)=>'<button class="o-t" role="option" data-i="'+i+'" style="--tc:'+a.c+';animation-delay:'+(.45+i*.06)+'s" aria-label="'+esc(a.nm)+'">'+ART(a.id,"t"+i)+'<span class="emo">'+a.e+'</span></button>').join("");
 function chips(a){const C=cont(),ks=Object.keys(C),H=k=>HIDS.includes(k);
- return a.id==="h169"?[["pautas","8 vídeos"],["publicados",ks.filter(k=>H(k)&&C[k]>=4).length+""]]:[["cortes","20+"],["publicados",ks.filter(k=>!H(k)&&C[k]>=4).length+""]]}
+ return a.id==="h169"?[["pautas","2 vídeos"],["publicados",ks.filter(k=>H(k)&&C[k]>=4).length+""]]:[["cortes","8 + 2 nativos"],["publicados",ks.filter(k=>!H(k)&&C[k]>=4).length+""]]}
 function pick(i,scroll){sel=(i+A.length)%A.length;try{sessionStorage.setItem("hb-sel",sel)}catch(e){}
  const a=A[sel];[...row.children].forEach((t,j)=>{t.classList.toggle("on",j===sel);t.setAttribute("aria-selected",j===sel)});
  $("hb").style.setProperty("--hc",a.c);
